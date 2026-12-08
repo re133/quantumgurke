@@ -173,3 +173,15 @@ sichtbar (`skipped_tools`), statt abzubrechen. Der Pi-Lauf versucht den Stim-Bui
 * **Kreuzvalidierung, bekannte Antworten:** Der Test prüft jetzt neben argmax auch P(erwarteter Bitstring)
   ≥ 1 − 1e-10 (Spiegel: Rückkehrwahrscheinlichkeit 1), und ein roter Gesamtstatus beendet das Skript mit
   Fehlercode (Masterplan 9.3).
+
+## D-015 · Maßgeblicher Datensatz: Ende-zu-Ende-Lauf @ 3df0335 (2026-12-08)
+**Was:** `scripts/phase0/run_phase0.sh --with-pin` lief aus einem frischen `git clone` vollständig durch:
+venv-Aufbau, Build von Grund auf, alle Suiten, Report, Exit 0. Alle 12 Roh-JSONs stammen von Commit `3df0335`
+ohne lokale Änderungen. `HARDWARE_BASELINE.md` ist byte-gleich mit dem Report, den dieser Lauf erzeugt hat.
+Die früheren Einzelläufe liegen in `benchmarks/raw/superseded/`.
+**Reproduzierbarkeit:** Die in D-011/D-012 zitierten Zahlen stammen aus den Einzelläufen. Der Ende-zu-Ende-Lauf
+bestätigt sie auf 0–4 %. CPU-Bandbreite ~3 % höher: RMW mit 32 Threads 35,6 statt 34,5 GB/s, mit 2 Threads
+43,7 statt 42,5 GB/s. numpy-Kopie 42,2 statt 42,0 GB/s. GPU-Werte, gemm, rocSOLVER und Aer-Laufzeiten
+liegen innerhalb ±2 %. scipy-`gesvd` bei n = 2048 c64 braucht 36,9 statt 43,6 s. Der v3-Build ist beim
+generischen f32-Kernel für k = 1–2 erneut langsamer als SSE4.2 (30,8/26,3 gegen 33,7 GB/s). Alle qualitativen
+Schlüsse bleiben unverändert.

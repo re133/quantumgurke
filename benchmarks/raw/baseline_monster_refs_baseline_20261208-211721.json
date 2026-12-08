@@ -1,0 +1,968 @@
+{
+ "suite": "refs_baseline",
+ "machine": "monster",
+ "env": {
+  "timestamp_utc": "2026-12-08T20:25:44+00:00",
+  "git": {
+   "commit": "3df0335243ba098a0d21527774f8188b5b9c5148",
+   "dirty": false,
+   "dirty_files": []
+  },
+  "platform": {
+   "system": "Linux",
+   "kernel": "7.3.8-1-cachyos",
+   "kernel_build": "#1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000",
+   "machine": "x86_64",
+   "os_release": [
+    "NAME=\"CachyOS Linux\"",
+    "PRETTY_NAME=\"CachyOS\""
+   ],
+   "python": "3.14.10"
+  },
+  "cpu": {
+   "model": "AMD Ryzen 9 5900XT 16-Core Processor",
+   "machine": "x86_64",
+   "logical_cpus": 32,
+   "simd_flags": [
+    "sse4_2",
+    "avx",
+    "avx2",
+    "fma"
+   ],
+   "l3_domains": [
+    {
+     "cpus": "0-7,16-23",
+     "size": "32768K"
+    },
+    {
+     "cpus": "8-15,24-31",
+     "size": "32768K"
+    }
+   ],
+   "governor": "performance",
+   "scaling_driver": "amd-pstate-epp",
+   "boost": "1",
+   "amd_pstate_status": "active"
+  },
+  "memory": {
+   "MemTotal": 134975950848,
+   "MemAvailable": 128996536320,
+   "MemFree": 116489449472,
+   "SwapTotal": 134975844352,
+   "SwapFree": 134971961344,
+   "HugePages_Total": 0,
+   "Hugepagesize": 2097152,
+   "AnonHugePages": 1166016512
+  },
+  "cgroup_memory_max": "max",
+  "rlimit_memlock": [
+   8388608,
+   8388608
+  ],
+  "thp_enabled": "[always] madvise never",
+  "thp_defrag": "always defer [defer+madvise] madvise never",
+  "loadavg": [
+   8.005859375,
+   10.03955078125,
+   9.11083984375
+  ],
+  "board": {
+   "vendor": "Micro-Star International Co., Ltd.",
+   "name": "MAG B550 TOMAHAWK (MS-7C91)",
+   "bios_version": "A.J0",
+   "bios_date": "09/05/2025",
+   "device_tree_model": null
+  },
+  "bios_settings": {
+   "pbo_curve_optimizer": "not recorded, user to supply",
+   "ram_timings": "not recorded, user to supply",
+   "ram_speed": "not recorded, user to supply"
+  },
+  "rocm": {
+   "rocm_version": "10.2.0",
+   "hip_version": "7.17.0-0000000",
+   "ttm_pages_limit": "16476556",
+   "amdgpu_no_system_mem_limit": "N"
+  },
+  "cuda": null,
+  "compiler": {
+   "cxx": "c++ (GCC) 16.2.1 20261122",
+   "cmake": "cmake version 4.5.1"
+  }
+ },
+ "results": {
+  "versions": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "stim": "1.16.0",
+   "qiskit": "2.6.3",
+   "qiskit-aer": "0.18.4",
+   "quimb": "1.16.0",
+   "cotengra": "0.8.4",
+   "pyzx": "0.10.9",
+   "pauli-prop": "0.2.1"
+  },
+  "threads": 32,
+  "timeout_s": 900.0,
+  "cases": [
+   {
+    "id": "stim_clifford_n1000_d100",
+    "tool": "stim",
+    "n": 1000,
+    "d": 100,
+    "shots": 1000,
+    "out": {
+     "gates": 135597,
+     "convert_s": 2.2570685079990653,
+     "compile_sampler_s": 0.026942864000375266,
+     "sample_s": 0.003914974999133847,
+     "tableau_do_s": 2.238729223001428,
+     "result_type": "samples",
+     "total_wall_s": 5.248
+    }
+   },
+   {
+    "id": "stim_clifford_n10000_d10",
+    "tool": "stim",
+    "n": 10000,
+    "d": 10,
+    "shots": 1000,
+    "out": {
+     "gates": 135574,
+     "convert_s": 2.343863082000098,
+     "compile_sampler_s": 15.04884518200015,
+     "sample_s": 0.024690087999260868,
+     "tableau_do_s": 2.365879181999844,
+     "result_type": "samples",
+     "total_wall_s": 20.526
+    }
+   },
+   {
+    "id": "aer_sv_single_brickwork_n20_d10",
+    "tool": "aer_sv",
+    "precision": "single",
+    "family": "random_brickwork",
+    "n": 20,
+    "d": 10,
+    "out": {
+     "gates": 295,
+     "wall_s": 0.04176933300004748,
+     "aer_time_taken_s": 0.03704274,
+     "z0": -0.18887308563355987,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.001178751,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 8,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 0.383
+    }
+   },
+   {
+    "id": "aer_sv_single_brickwork_n24_d10",
+    "tool": "aer_sv",
+    "precision": "single",
+    "family": "random_brickwork",
+    "n": 24,
+    "d": 10,
+    "out": {
+     "gates": 355,
+     "wall_s": 0.6893023769989668,
+     "aer_time_taken_s": 0.684656343,
+     "z0": 0.5161741745931012,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.001343668,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 128,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 1.028
+    }
+   },
+   {
+    "id": "aer_sv_single_brickwork_n26_d10",
+    "tool": "aer_sv",
+    "precision": "single",
+    "family": "random_brickwork",
+    "n": 26,
+    "d": 10,
+    "out": {
+     "gates": 385,
+     "wall_s": 3.0791606229995523,
+     "aer_time_taken_s": 3.072596019,
+     "z0": 0.40902930688901284,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.001379928,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 512,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 3.436
+    }
+   },
+   {
+    "id": "aer_sv_single_brickwork_n28_d10",
+    "tool": "aer_sv",
+    "precision": "single",
+    "family": "random_brickwork",
+    "n": 28,
+    "d": 10,
+    "out": {
+     "gates": 415,
+     "wall_s": 14.039323603001321,
+     "aer_time_taken_s": 14.033106623,
+     "z0": 0.08568521738484947,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.001492386,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 2048,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 14.395
+    }
+   },
+   {
+    "id": "aer_sv_single_brickwork_n30_d10",
+    "tool": "aer_sv",
+    "precision": "single",
+    "family": "random_brickwork",
+    "n": 30,
+    "d": 10,
+    "out": {
+     "gates": 445,
+     "wall_s": 59.42951908299983,
+     "aer_time_taken_s": 59.423932322,
+     "z0": -0.3398484358663154,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.001630724,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 8192,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 59.781
+    }
+   },
+   {
+    "id": "aer_sv_double_brickwork_n20_d10",
+    "tool": "aer_sv",
+    "precision": "double",
+    "family": "random_brickwork",
+    "n": 20,
+    "d": 10,
+    "out": {
+     "gates": 295,
+     "wall_s": 0.08429442300075607,
+     "aer_time_taken_s": 0.080401382,
+     "z0": -0.1888730816677982,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.001111613,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 16,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 0.472
+    }
+   },
+   {
+    "id": "aer_sv_double_brickwork_n24_d10",
+    "tool": "aer_sv",
+    "precision": "double",
+    "family": "random_brickwork",
+    "n": 24,
+    "d": 10,
+    "out": {
+     "gates": 355,
+     "wall_s": 0.9209570800012443,
+     "aer_time_taken_s": 0.916023605,
+     "z0": 0.5161742154136622,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.00131704,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 256,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 1.277
+    }
+   },
+   {
+    "id": "aer_sv_double_brickwork_n26_d10",
+    "tool": "aer_sv",
+    "precision": "double",
+    "family": "random_brickwork",
+    "n": 26,
+    "d": 10,
+    "out": {
+     "gates": 385,
+     "wall_s": 4.982373062000988,
+     "aer_time_taken_s": 4.977427327,
+     "z0": 0.4090292825358069,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.001377949,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 1024,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 5.347
+    }
+   },
+   {
+    "id": "aer_sv_double_brickwork_n28_d10",
+    "tool": "aer_sv",
+    "precision": "double",
+    "family": "random_brickwork",
+    "n": 28,
+    "d": 10,
+    "out": {
+     "gates": 415,
+     "wall_s": 20.107035504001033,
+     "aer_time_taken_s": 20.101307311,
+     "z0": 0.08568519460494081,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.001536707,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 4096,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 20.454
+    }
+   },
+   {
+    "id": "aer_sv_double_brickwork_n30_d10",
+    "tool": "aer_sv",
+    "precision": "double",
+    "family": "random_brickwork",
+    "n": 30,
+    "d": 10,
+    "out": {
+     "gates": 445,
+     "wall_s": 82.6980340279988,
+     "aer_time_taken_s": 82.692128575,
+     "z0": -0.3398485285885268,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.001671135,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 16384,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 83.054
+    }
+   },
+   {
+    "id": "aer_sv_double_qft_product_n28",
+    "tool": "aer_sv",
+    "precision": "double",
+    "family": "qft_product",
+    "n": 28,
+    "out": {
+     "gates": 476,
+     "wall_s": 24.821627784000157,
+     "aer_time_taken_s": 24.808908241,
+     "z0": -0.746160674204733,
+     "fusion": {
+      "applied": true,
+      "time_taken": 0.002020722,
+      "cost_factor": 1.8,
+      "parallelization": 1,
+      "max_fused_qubits": 5,
+      "method": "unitary",
+      "threshold": 14,
+      "enabled": true
+     },
+     "parallel_state_update": 32,
+     "required_memory_mb": 4096,
+     "result_type": "expectation (full state simulated)",
+     "total_wall_s": 25.18
+    }
+   },
+   {
+    "id": "aer_mps_qaoa1d_n50_p1",
+    "tool": "aer_mps",
+    "family": "qaoa_1d",
+    "n": 50,
+    "p": 1,
+    "out": {
+     "gates": 150,
+     "wall_s": 0.00318676699862408,
+     "value": -0.042994797251243805,
+     "observable": "ZZ on [25, 26]",
+     "max_bond_dim": 4,
+     "truncation_threshold": "default",
+     "result_type": "expectation",
+     "total_wall_s": 0.303
+    }
+   },
+   {
+    "id": "quimb_qaoa1d_n50_p1",
+    "tool": "quimb",
+    "family": "qaoa_1d",
+    "n": 50,
+    "p": 1,
+    "out": {
+     "gates": 150,
+     "build_s": 0.09033090800039645,
+     "contract_s": 5.91905690800013,
+     "value": -0.04299479725124293,
+     "observable": "ZZ on [25, 26]",
+     "contraction_width_log2": 1.0,
+     "contraction_cost_log10": 0.0,
+     "result_type": "expectation (exact contraction)",
+     "total_wall_s": 7.149
+    }
+   },
+   {
+    "id": "aer_mps_qaoa1d_n50_p2",
+    "tool": "aer_mps",
+    "family": "qaoa_1d",
+    "n": 50,
+    "p": 2,
+    "out": {
+     "gates": 250,
+     "wall_s": 0.014085008000620292,
+     "value": 0.09919859385924995,
+     "observable": "ZZ on [25, 26]",
+     "max_bond_dim": 16,
+     "truncation_threshold": "default",
+     "result_type": "expectation",
+     "total_wall_s": 0.307
+    }
+   },
+   {
+    "id": "quimb_qaoa1d_n50_p2",
+    "tool": "quimb",
+    "family": "qaoa_1d",
+    "n": 50,
+    "p": 2,
+    "out": {
+     "gates": 250,
+     "build_s": 0.1293393340001785,
+     "contract_s": 2.251578094999786,
+     "value": 0.09919859385959666,
+     "observable": "ZZ on [25, 26]",
+     "contraction_width_log2": 4.0,
+     "contraction_cost_log10": 3.2704459080179626,
+     "result_type": "expectation (exact contraction)",
+     "total_wall_s": 3.518
+    }
+   },
+   {
+    "id": "aer_mps_qaoa1d_n100_p1",
+    "tool": "aer_mps",
+    "family": "qaoa_1d",
+    "n": 100,
+    "p": 1,
+    "out": {
+     "gates": 300,
+     "wall_s": 0.0049924930008273805,
+     "value": -0.04299479725124372,
+     "observable": "ZZ on [50, 51]",
+     "max_bond_dim": 4,
+     "truncation_threshold": "default",
+     "result_type": "expectation",
+     "total_wall_s": 0.293
+    }
+   },
+   {
+    "id": "quimb_qaoa1d_n100_p1",
+    "tool": "quimb",
+    "family": "qaoa_1d",
+    "n": 100,
+    "p": 1,
+    "out": {
+     "gates": 300,
+     "build_s": 0.1339968760003103,
+     "contract_s": 0.15300321799986705,
+     "value": -0.0429947972512424,
+     "observable": "ZZ on [50, 51]",
+     "contraction_width_log2": 1.0,
+     "contraction_cost_log10": 0.0,
+     "result_type": "expectation (exact contraction)",
+     "total_wall_s": 1.034
+    }
+   },
+   {
+    "id": "aer_mps_qaoa1d_n100_p2",
+    "tool": "aer_mps",
+    "family": "qaoa_1d",
+    "n": 100,
+    "p": 2,
+    "out": {
+     "gates": 500,
+     "wall_s": 0.027670886000123573,
+     "value": 0.09919859386239804,
+     "observable": "ZZ on [50, 51]",
+     "max_bond_dim": 16,
+     "truncation_threshold": "default",
+     "result_type": "expectation",
+     "total_wall_s": 0.329
+    }
+   },
+   {
+    "id": "quimb_qaoa1d_n100_p2",
+    "tool": "quimb",
+    "family": "qaoa_1d",
+    "n": 100,
+    "p": 2,
+    "out": {
+     "gates": 500,
+     "build_s": 0.21855886299999838,
+     "contract_s": 1.170469103999494,
+     "value": 0.09919859385960234,
+     "observable": "ZZ on [50, 51]",
+     "contraction_width_log2": 4.0,
+     "contraction_cost_log10": 3.5415792439465807,
+     "result_type": "expectation (exact contraction)",
+     "total_wall_s": 2.651
+    }
+   },
+   {
+    "id": "aer_mps_kicked_ising_n100_s5",
+    "tool": "aer_mps",
+    "family": "kicked_ising_1d",
+    "n": 100,
+    "steps": 5,
+    "out": {
+     "gates": 995,
+     "wall_s": 0.02414328399936494,
+     "value": 0.954290862427788,
+     "observable": "Z on [50]",
+     "max_bond_dim": 13,
+     "truncation_threshold": "default",
+     "result_type": "expectation",
+     "total_wall_s": 0.328
+    }
+   },
+   {
+    "id": "quimb_kicked_ising_n100_s5",
+    "tool": "quimb",
+    "family": "kicked_ising_1d",
+    "n": 100,
+    "steps": 5,
+    "out": {
+     "gates": 995,
+     "build_s": 0.5707041360001313,
+     "contract_s": 1.539480776000346,
+     "value": 0.9542908624134494,
+     "observable": "Z on [50]",
+     "contraction_width_log2": 8.0,
+     "contraction_cost_log10": 3.9611362173872253,
+     "result_type": "expectation (exact contraction)",
+     "total_wall_s": 3.044
+    }
+   },
+   {
+    "id": "aer_mps_kicked_ising_n100_s10",
+    "tool": "aer_mps",
+    "family": "kicked_ising_1d",
+    "n": 100,
+    "steps": 10,
+    "out": {
+     "gates": 1990,
+     "wall_s": 0.20607170400035102,
+     "value": 0.9301956029163685,
+     "observable": "Z on [50]",
+     "max_bond_dim": 29,
+     "truncation_threshold": "default",
+     "result_type": "expectation",
+     "total_wall_s": 0.512
+    }
+   },
+   {
+    "id": "quimb_kicked_ising_n100_s10",
+    "tool": "quimb",
+    "family": "kicked_ising_1d",
+    "n": 100,
+    "steps": 10,
+    "out": {
+     "gates": 1990,
+     "build_s": 1.0971354199991765,
+     "contract_s": 2.3670309219996852,
+     "value": 0.9301956027967453,
+     "observable": "Z on [50]",
+     "contraction_width_log2": 18.0,
+     "contraction_cost_log10": 7.7291534136211535,
+     "result_type": "expectation (exact contraction)",
+     "total_wall_s": 5.386
+    }
+   },
+   {
+    "id": "pauliprop_kicked_ising_n100_s5_mt10000",
+    "tool": "pauli_prop",
+    "n": 100,
+    "steps": 5,
+    "max_terms": 10000,
+    "out": {
+     "gates": 995,
+     "wall_s": 0.31676048900044407,
+     "value": 0.9542908624134653,
+     "observable": "Z on [50]",
+     "final_terms": 10000,
+     "truncated_one_norm": 3.3824175062352123e-22,
+     "result_type": "expectation (truncated Heisenberg propagation; truncated_one_norm is the 1-norm of discarded coefficients, not a rigorous error bound)",
+     "total_wall_s": 0.625
+    }
+   },
+   {
+    "id": "pauliprop_kicked_ising_n100_s5_mt100000",
+    "tool": "pauli_prop",
+    "n": 100,
+    "steps": 5,
+    "max_terms": 100000,
+    "out": {
+     "gates": 995,
+     "wall_s": 0.3178013779997855,
+     "value": 0.9542908624134653,
+     "observable": "Z on [50]",
+     "final_terms": 16796,
+     "truncated_one_norm": 0.0,
+     "result_type": "expectation (truncated Heisenberg propagation; truncated_one_norm is the 1-norm of discarded coefficients, not a rigorous error bound)",
+     "total_wall_s": 0.61
+    }
+   },
+   {
+    "id": "pauliprop_kicked_ising_n100_s5_mt1000000",
+    "tool": "pauli_prop",
+    "n": 100,
+    "steps": 5,
+    "max_terms": 1000000,
+    "out": {
+     "gates": 995,
+     "wall_s": 0.32136331099900417,
+     "value": 0.9542908624134653,
+     "observable": "Z on [50]",
+     "final_terms": 16796,
+     "truncated_one_norm": 0.0,
+     "result_type": "expectation (truncated Heisenberg propagation; truncated_one_norm is the 1-norm of discarded coefficients, not a rigorous error bound)",
+     "total_wall_s": 0.629
+    }
+   },
+   {
+    "id": "pauliprop_kicked_ising_n100_s10_mt10000",
+    "tool": "pauli_prop",
+    "n": 100,
+    "steps": 10,
+    "max_terms": 10000,
+    "out": {
+     "gates": 1990,
+     "wall_s": 0.741013300999839,
+     "value": 0.9299032747891193,
+     "observable": "Z on [50]",
+     "final_terms": 10000,
+     "truncated_one_norm": 0.12565013344988005,
+     "result_type": "expectation (truncated Heisenberg propagation; truncated_one_norm is the 1-norm of discarded coefficients, not a rigorous error bound)",
+     "total_wall_s": 1.035
+    }
+   },
+   {
+    "id": "pauliprop_kicked_ising_n100_s10_mt100000",
+    "tool": "pauli_prop",
+    "n": 100,
+    "steps": 10,
+    "max_terms": 100000,
+    "out": {
+     "gates": 1990,
+     "wall_s": 2.510688463000406,
+     "value": 0.9301947873866645,
+     "observable": "Z on [50]",
+     "final_terms": 100000,
+     "truncated_one_norm": 0.0013552498043348708,
+     "result_type": "expectation (truncated Heisenberg propagation; truncated_one_norm is the 1-norm of discarded coefficients, not a rigorous error bound)",
+     "total_wall_s": 2.821
+    }
+   },
+   {
+    "id": "pauliprop_kicked_ising_n100_s10_mt1000000",
+    "tool": "pauli_prop",
+    "n": 100,
+    "steps": 10,
+    "max_terms": 1000000,
+    "out": {
+     "gates": 1990,
+     "wall_s": 19.02164024800004,
+     "value": 0.9301956025109316,
+     "observable": "Z on [50]",
+     "final_terms": 1000000,
+     "truncated_one_norm": 1.3434510579988055e-06,
+     "result_type": "expectation (truncated Heisenberg propagation; truncated_one_norm is the 1-norm of discarded coefficients, not a rigorous error bound)",
+     "total_wall_s": 19.338
+    }
+   },
+   {
+    "id": "pauliprop_kicked_ising_n100_s20_mt10000",
+    "tool": "pauli_prop",
+    "n": 100,
+    "steps": 20,
+    "max_terms": 10000,
+    "out": {
+     "gates": 3980,
+     "wall_s": 1.5733691890000046,
+     "value": 0.6454816161690964,
+     "observable": "Z on [50]",
+     "final_terms": 10000,
+     "truncated_one_norm": 134.99137346700155,
+     "result_type": "expectation (truncated Heisenberg propagation; truncated_one_norm is the 1-norm of discarded coefficients, not a rigorous error bound)",
+     "total_wall_s": 1.877
+    }
+   },
+   {
+    "id": "pauliprop_kicked_ising_n100_s20_mt100000",
+    "tool": "pauli_prop",
+    "n": 100,
+    "steps": 20,
+    "max_terms": 100000,
+    "out": {
+     "gates": 3980,
+     "wall_s": 6.951725561000785,
+     "value": 0.8202433828514003,
+     "observable": "Z on [50]",
+     "final_terms": 100000,
+     "truncated_one_norm": 96.46482518229894,
+     "result_type": "expectation (truncated Heisenberg propagation; truncated_one_norm is the 1-norm of discarded coefficients, not a rigorous error bound)",
+     "total_wall_s": 7.275
+    }
+   },
+   {
+    "id": "pauliprop_kicked_ising_n100_s20_mt1000000",
+    "tool": "pauli_prop",
+    "n": 100,
+    "steps": 20,
+    "max_terms": 1000000,
+    "out": {
+     "gates": 3980,
+     "wall_s": 65.5075995620009,
+     "value": 0.8734929328266308,
+     "observable": "Z on [50]",
+     "final_terms": 1000000,
+     "truncated_one_norm": 26.833107050688312,
+     "result_type": "expectation (truncated Heisenberg propagation; truncated_one_norm is the 1-norm of discarded coefficients, not a rigorous error bound)",
+     "total_wall_s": 65.841
+    }
+   },
+   {
+    "id": "aer_extstab_metropolis_hidden_shift_n20_ccz1",
+    "tool": "aer_extstab",
+    "m": 10,
+    "ccz": 1,
+    "shots": 10,
+    "sampling": "resampled_metropolis",
+    "out": {
+     "gates": 100,
+     "t_count": 14,
+     "wall_s": 0.30929419600033725,
+     "shots": 10,
+     "hits_known_answer": 0,
+     "sampling_method": "resampled_metropolis",
+     "result_type": "samples",
+     "total_wall_s": 0.608
+    }
+   },
+   {
+    "id": "aer_extstab_metropolis_hidden_shift_n20_ccz2",
+    "tool": "aer_extstab",
+    "m": 10,
+    "ccz": 2,
+    "shots": 10,
+    "sampling": "resampled_metropolis",
+    "out": {
+     "gates": 102,
+     "t_count": 28,
+     "wall_s": 0.9520502530012891,
+     "shots": 10,
+     "hits_known_answer": 1,
+     "sampling_method": "resampled_metropolis",
+     "result_type": "samples",
+     "total_wall_s": 1.237
+    }
+   },
+   {
+    "id": "aer_extstab_metropolis_hidden_shift_n20_ccz3",
+    "tool": "aer_extstab",
+    "m": 10,
+    "ccz": 3,
+    "shots": 10,
+    "sampling": "resampled_metropolis",
+    "out": {
+     "gates": 104,
+     "t_count": 42,
+     "wall_s": 3.613714527000411,
+     "shots": 10,
+     "hits_known_answer": 3,
+     "sampling_method": "resampled_metropolis",
+     "result_type": "samples",
+     "total_wall_s": 3.914
+    }
+   },
+   {
+    "id": "aer_extstab_metropolis_hidden_shift_n40_ccz2",
+    "tool": "aer_extstab",
+    "m": 20,
+    "ccz": 2,
+    "shots": 10,
+    "sampling": "resampled_metropolis",
+    "out": {
+     "gates": 200,
+     "t_count": 28,
+     "wall_s": 0.8783719729999575,
+     "shots": 10,
+     "hits_known_answer": 0,
+     "sampling_method": "resampled_metropolis",
+     "result_type": "samples",
+     "total_wall_s": 1.179
+    }
+   },
+   {
+    "id": "aer_extstab_normest_hidden_shift_n8_ccz2",
+    "tool": "aer_extstab",
+    "m": 4,
+    "ccz": 2,
+    "shots": 10,
+    "sampling": "norm_estimation",
+    "out": {
+     "gates": 42,
+     "t_count": 28,
+     "wall_s": 38.544377393000104,
+     "shots": 10,
+     "hits_known_answer": 10,
+     "sampling_method": "norm_estimation",
+     "result_type": "samples",
+     "total_wall_s": 38.828
+    }
+   },
+   {
+    "id": "aer_extstab_normest_hidden_shift_n20_ccz1",
+    "tool": "aer_extstab",
+    "m": 10,
+    "ccz": 1,
+    "shots": 3,
+    "sampling": "norm_estimation",
+    "out": {
+     "gates": 100,
+     "t_count": 14,
+     "wall_s": 93.96135590400081,
+     "shots": 3,
+     "hits_known_answer": 3,
+     "sampling_method": "norm_estimation",
+     "result_type": "samples",
+     "total_wall_s": 94.261
+    }
+   },
+   {
+    "id": "pyzx_hidden_shift_n40_ccz4",
+    "tool": "pyzx",
+    "m": 20,
+    "ccz": 4,
+    "out": {
+     "gates": 220,
+     "tcount_before": 56,
+     "tcount_after": 40,
+     "full_reduce_s": 0.08789861399964138,
+     "extract_s": 0.09964830799981428,
+     "result_type": "rewritten circuit (T-count)",
+     "equivalence_checked": "only at small n in refs_crosscheck (tensor comparison)",
+     "total_wall_s": 0.546
+    }
+   },
+   {
+    "id": "pyzx_hidden_shift_n40_ccz8",
+    "tool": "pyzx",
+    "m": 20,
+    "ccz": 8,
+    "out": {
+     "gates": 228,
+     "tcount_before": 112,
+     "tcount_after": 80,
+     "full_reduce_s": 0.19565402800071752,
+     "extract_s": 0.11664208899856021,
+     "result_type": "rewritten circuit (T-count)",
+     "equivalence_checked": "only at small n in refs_crosscheck (tensor comparison)",
+     "total_wall_s": 0.674
+    }
+   },
+   {
+    "id": "pyzx_hidden_shift_n60_ccz8",
+    "tool": "pyzx",
+    "m": 30,
+    "ccz": 8,
+    "out": {
+     "gates": 328,
+     "tcount_before": 112,
+     "tcount_after": 88,
+     "full_reduce_s": 0.16535560200100008,
+     "extract_s": 0.38899093399959384,
+     "result_type": "rewritten circuit (T-count)",
+     "equivalence_checked": "only at small n in refs_crosscheck (tensor comparison)",
+     "total_wall_s": 0.909
+    }
+   }
+  ]
+ }
+}

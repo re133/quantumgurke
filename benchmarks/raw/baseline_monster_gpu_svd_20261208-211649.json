@@ -1,0 +1,376 @@
+{
+ "suite": "gpu_svd",
+ "machine": "monster",
+ "env": {
+  "timestamp_utc": "2026-12-08T20:16:49+00:00",
+  "git": {
+   "commit": "3df0335243ba098a0d21527774f8188b5b9c5148",
+   "dirty": false,
+   "dirty_files": []
+  },
+  "platform": {
+   "system": "Linux",
+   "kernel": "7.3.8-1-cachyos",
+   "kernel_build": "#1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000",
+   "machine": "x86_64",
+   "os_release": [
+    "NAME=\"CachyOS Linux\"",
+    "PRETTY_NAME=\"CachyOS\""
+   ],
+   "python": "3.14.10"
+  },
+  "cpu": {
+   "model": "AMD Ryzen 9 5900XT 16-Core Processor",
+   "machine": "x86_64",
+   "logical_cpus": 32,
+   "simd_flags": [
+    "sse4_2",
+    "avx",
+    "avx2",
+    "fma"
+   ],
+   "l3_domains": [
+    {
+     "cpus": "0-7,16-23",
+     "size": "32768K"
+    },
+    {
+     "cpus": "8-15,24-31",
+     "size": "32768K"
+    }
+   ],
+   "governor": "performance",
+   "scaling_driver": "amd-pstate-epp",
+   "boost": "1",
+   "amd_pstate_status": "active"
+  },
+  "memory": {
+   "MemTotal": 134975950848,
+   "MemAvailable": 129064628224,
+   "MemFree": 116559327232,
+   "SwapTotal": 134975844352,
+   "SwapFree": 134971961344,
+   "HugePages_Total": 0,
+   "Hugepagesize": 2097152,
+   "AnonHugePages": 1121976320
+  },
+  "cgroup_memory_max": "max",
+  "rlimit_memlock": [
+   8388608,
+   8388608
+  ],
+  "thp_enabled": "[always] madvise never",
+  "thp_defrag": "always defer [defer+madvise] madvise never",
+  "loadavg": [
+   1.0,
+   2.107421875,
+   5.51708984375
+  ],
+  "board": {
+   "vendor": "Micro-Star International Co., Ltd.",
+   "name": "MAG B550 TOMAHAWK (MS-7C91)",
+   "bios_version": "A.J0",
+   "bios_date": "09/05/2025",
+   "device_tree_model": null
+  },
+  "bios_settings": {
+   "pbo_curve_optimizer": "not recorded, user to supply",
+   "ram_timings": "not recorded, user to supply",
+   "ram_speed": "not recorded, user to supply"
+  },
+  "rocm": {
+   "rocm_version": "10.2.0",
+   "hip_version": "7.17.0-0000000",
+   "ttm_pages_limit": "16476556",
+   "amdgpu_no_system_mem_limit": "N"
+  },
+  "cuda": null,
+  "compiler": {
+   "cxx": "c++ (GCC) 16.2.1 20261122",
+   "cmake": "cmake version 4.5.1"
+  }
+ },
+ "results": {
+  "tool": "svd_gpu",
+  "device0": {
+   "name": "AMD Radeon RX 9070",
+   "arch": "gfx1201",
+   "total_mem": 17095983104,
+   "free_mem": 16991125504,
+   "compute_units": 28,
+   "clock_khz": 2120000,
+   "mem_clock_khz": 1258000,
+   "mem_bus_width": 256,
+   "hip_runtime_version": 71700000,
+   "hip_driver_version": 71700000
+  },
+  "reps": 3,
+  "results": [
+   {
+    "type": "c64",
+    "routine": "gesvd",
+    "n": 128,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.048125,
+    "solver_best_s": 0.048051,
+    "with_transfers_median_s": 0.048188,
+    "rel_reconstruction_err": 1.481e-05,
+    "s_max": 31.22192,
+    "s_min": 0.08216871
+   },
+   {
+    "type": "c128",
+    "routine": "gesvd",
+    "n": 128,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.077822,
+    "solver_best_s": 0.07779,
+    "with_transfers_median_s": 0.077645,
+    "rel_reconstruction_err": 2.579e-14,
+    "s_max": 31.22162,
+    "s_min": 0.08216821
+   },
+   {
+    "type": "c64",
+    "routine": "gesvdj",
+    "n": 128,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.010118,
+    "solver_best_s": 0.0101,
+    "with_transfers_median_s": 0.010129,
+    "rel_reconstruction_err": 2.023e-05,
+    "s_max": 31.22195,
+    "s_min": 0.0821692
+   },
+   {
+    "type": "c128",
+    "routine": "gesvdj",
+    "n": 128,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.022919,
+    "solver_best_s": 0.022471,
+    "with_transfers_median_s": 0.022657,
+    "rel_reconstruction_err": 3.575e-14,
+    "s_max": 31.22162,
+    "s_min": 0.08216821
+   },
+   {
+    "type": "c64",
+    "routine": "gesvd",
+    "n": 256,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.144164,
+    "solver_best_s": 0.143331,
+    "with_transfers_median_s": 0.144492,
+    "rel_reconstruction_err": 2.876e-05,
+    "s_max": 44.4384,
+    "s_min": 0.01808594
+   },
+   {
+    "type": "c128",
+    "routine": "gesvd",
+    "n": 256,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.252241,
+    "solver_best_s": 0.25127,
+    "with_transfers_median_s": 0.24885,
+    "rel_reconstruction_err": 4.706e-14,
+    "s_max": 44.43815,
+    "s_min": 0.01808583
+   },
+   {
+    "type": "c64",
+    "routine": "gesvdj",
+    "n": 256,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.022262,
+    "solver_best_s": 0.022172,
+    "with_transfers_median_s": 0.025018,
+    "rel_reconstruction_err": 4.929e-05,
+    "s_max": 44.43933,
+    "s_min": 0.01808637
+   },
+   {
+    "type": "c128",
+    "routine": "gesvdj",
+    "n": 256,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.063883,
+    "solver_best_s": 0.063553,
+    "with_transfers_median_s": 0.064196,
+    "rel_reconstruction_err": 8.134e-14,
+    "s_max": 44.43815,
+    "s_min": 0.01808583
+   },
+   {
+    "type": "c64",
+    "routine": "gesvd",
+    "n": 512,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.503001,
+    "solver_best_s": 0.500385,
+    "with_transfers_median_s": 0.499413,
+    "rel_reconstruction_err": 5.453e-05,
+    "s_max": 62.93093,
+    "s_min": 0.04696457
+   },
+   {
+    "type": "c128",
+    "routine": "gesvd",
+    "n": 512,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.959136,
+    "solver_best_s": 0.957862,
+    "with_transfers_median_s": 0.958113,
+    "rel_reconstruction_err": 1.083e-13,
+    "s_max": 62.92931,
+    "s_min": 0.04696462
+   },
+   {
+    "type": "c64",
+    "routine": "gesvdj",
+    "n": 512,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.07907,
+    "solver_best_s": 0.07667,
+    "with_transfers_median_s": 0.079871,
+    "rel_reconstruction_err": 0.0001185,
+    "s_max": 62.93285,
+    "s_min": 0.04696819
+   },
+   {
+    "type": "c128",
+    "routine": "gesvdj",
+    "n": 512,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.316898,
+    "solver_best_s": 0.316483,
+    "with_transfers_median_s": 0.317386,
+    "rel_reconstruction_err": 1.823e-13,
+    "s_max": 62.92931,
+    "s_min": 0.04696462
+   },
+   {
+    "type": "c64",
+    "routine": "gesvd",
+    "n": 1024,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 1.388617,
+    "solver_best_s": 1.386623,
+    "with_transfers_median_s": 1.388692,
+    "rel_reconstruction_err": -1.0,
+    "s_max": 90.04206,
+    "s_min": 0.03641908
+   },
+   {
+    "type": "c128",
+    "routine": "gesvd",
+    "n": 1024,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 2.845257,
+    "solver_best_s": 2.845145,
+    "with_transfers_median_s": 2.851615,
+    "rel_reconstruction_err": -1.0,
+    "s_max": 90.04025,
+    "s_min": 0.03641908
+   },
+   {
+    "type": "c64",
+    "routine": "gesvdj",
+    "n": 1024,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 0.383255,
+    "solver_best_s": 0.383213,
+    "with_transfers_median_s": 0.383974,
+    "rel_reconstruction_err": -1.0,
+    "s_max": 90.0498,
+    "s_min": 0.03642606
+   },
+   {
+    "type": "c128",
+    "routine": "gesvdj",
+    "n": 1024,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 1.832856,
+    "solver_best_s": 1.831961,
+    "with_transfers_median_s": 1.834422,
+    "rel_reconstruction_err": -1.0,
+    "s_max": 90.04025,
+    "s_min": 0.03641908
+   },
+   {
+    "type": "c64",
+    "routine": "gesvd",
+    "n": 2048,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 5.531793,
+    "solver_best_s": 5.529446,
+    "with_transfers_median_s": 5.547935,
+    "rel_reconstruction_err": -1.0,
+    "s_max": 127.401,
+    "s_min": 0.02997461
+   },
+   {
+    "type": "c128",
+    "routine": "gesvd",
+    "n": 2048,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 11.127711,
+    "solver_best_s": 11.095802,
+    "with_transfers_median_s": 11.145543,
+    "rel_reconstruction_err": -1.0,
+    "s_max": 127.394,
+    "s_min": 0.02997537
+   },
+   {
+    "type": "c64",
+    "routine": "gesvdj",
+    "n": 2048,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 1.518631,
+    "solver_best_s": 1.518259,
+    "with_transfers_median_s": 1.523231,
+    "rel_reconstruction_err": -1.0,
+    "s_max": 127.423,
+    "s_min": 0.03007757
+   },
+   {
+    "type": "c128",
+    "routine": "gesvdj",
+    "n": 2048,
+    "status": 0,
+    "info": 0,
+    "solver_median_s": 14.759556,
+    "solver_best_s": 14.749315,
+    "with_transfers_median_s": 14.765627,
+    "rel_reconstruction_err": -1.0,
+    "s_max": 127.394,
+    "s_min": 0.02997537
+   }
+  ],
+  "_pre_run": {
+   "loadavg_1m": 1.40966796875,
+   "cpu_busy_fraction_0p5s": 0.0006,
+   "mem_available": 128792051712
+  }
+ }
+}

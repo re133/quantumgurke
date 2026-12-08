@@ -16,7 +16,7 @@ Siehe `masterplan_quantumgurke.md` (v3) für Ziele und Abnahmekriterien, `DECISI
 | Monster: SVD CPU vs. GPU | ✔ `cpu_svd` (MKL, Referenz-LAPACK, OpenBLAS), `gpu_svd` (rocSOLVER) |
 | Referenzwerkzeuge auf der Testbibliothek | ✔ Stim, Aer (statevector, MPS, extended_stabilizer), quimb + cotengra, PyZX, pauli-prop: Kreuzvalidierung bestanden (`refs_crosscheck`), Baselines in `refs_baseline` |
 | Raspberry Pi 5: dieselben Messungen | **offen**, braucht den Pi |
-| Reproduzierbar per Skript | ✔ `scripts/phase0/run_phase0.sh` (Build, alle Suiten nacheinander, Report) |
+| Reproduzierbar per Skript | ✔ `scripts/phase0/run_phase0.sh --with-pin` lief aus einem frischen Clone komplett durch (Exit 0). Der Report stammt aus genau diesem Lauf (D-015) |
 
 ## Was noch zu tun ist, bevor Phase 0 abgeschlossen ist
 
@@ -33,7 +33,7 @@ Siehe `masterplan_quantumgurke.md` (v3) für Ziele und Abnahmekriterien, `DECISI
 3. Optional: Julia + PauliPropagation.jl als zweite Pauli-Propagation-Baseline (Masterplan Phase 4).
 
 Erst danach Phase 1 (Fundament) beginnen. Vorläufige Richtungsentscheidungen für spätere Phasen stehen in
-`DECISIONS.md` D-008 bis D-013 (D-013: Stim als Pflichtabhängigkeit widerspricht dem Plan auf aarch64).
+`DECISIONS.md` D-008 bis D-015. Zwei davon sind Korrekturkandidaten für den Masterplan, über die du entscheiden solltest: FP64 auf der GPU (D-012 Nr. 3) und Stim als Pflichtabhängigkeit (D-013). Außerdem ist das Pinning für E-OOC nicht belegt (D-014).
 
 ## Bekannte Werkzeugprobleme (Details in DECISIONS.md)
 * Aer MPS `mps_lapack=True` stürzt ab (Reproducer `scripts/phase0/repro/`), Standardmodus hat ~5e-9

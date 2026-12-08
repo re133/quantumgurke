@@ -1,0 +1,389 @@
+{
+ "suite": "cpu_membw",
+ "machine": "monster",
+ "env": {
+  "timestamp_utc": "2026-12-08T19:53:39+00:00",
+  "git": {
+   "commit": "3df0335243ba098a0d21527774f8188b5b9c5148",
+   "dirty": false,
+   "dirty_files": []
+  },
+  "platform": {
+   "system": "Linux",
+   "kernel": "7.3.8-1-cachyos",
+   "kernel_build": "#1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000",
+   "machine": "x86_64",
+   "os_release": [
+    "NAME=\"CachyOS Linux\"",
+    "PRETTY_NAME=\"CachyOS\""
+   ],
+   "python": "3.14.10"
+  },
+  "cpu": {
+   "model": "AMD Ryzen 9 5900XT 16-Core Processor",
+   "machine": "x86_64",
+   "logical_cpus": 32,
+   "simd_flags": [
+    "sse4_2",
+    "avx",
+    "avx2",
+    "fma"
+   ],
+   "l3_domains": [
+    {
+     "cpus": "0-7,16-23",
+     "size": "32768K"
+    },
+    {
+     "cpus": "8-15,24-31",
+     "size": "32768K"
+    }
+   ],
+   "governor": "performance",
+   "scaling_driver": "amd-pstate-epp",
+   "boost": "1",
+   "amd_pstate_status": "active"
+  },
+  "memory": {
+   "MemTotal": 134975950848,
+   "MemAvailable": 129063600128,
+   "MemFree": 116565778432,
+   "SwapTotal": 134975844352,
+   "SwapFree": 134971793408,
+   "HugePages_Total": 0,
+   "Hugepagesize": 2097152,
+   "AnonHugePages": 1145044992
+  },
+  "cgroup_memory_max": "max",
+  "rlimit_memlock": [
+   8388608,
+   8388608
+  ],
+  "thp_enabled": "[always] madvise never",
+  "thp_defrag": "always defer [defer+madvise] madvise never",
+  "loadavg": [
+   6.9765625,
+   2.6748046875,
+   4.30517578125
+  ],
+  "board": {
+   "vendor": "Micro-Star International Co., Ltd.",
+   "name": "MAG B550 TOMAHAWK (MS-7C91)",
+   "bios_version": "A.J0",
+   "bios_date": "09/05/2025",
+   "device_tree_model": null
+  },
+  "bios_settings": {
+   "pbo_curve_optimizer": "not recorded, user to supply",
+   "ram_timings": "not recorded, user to supply",
+   "ram_speed": "not recorded, user to supply"
+  },
+  "rocm": {
+   "rocm_version": "10.2.0",
+   "hip_version": "7.17.0-0000000",
+   "ttm_pages_limit": "16476556",
+   "amdgpu_no_system_mem_limit": "N"
+  },
+  "cuda": null,
+  "compiler": {
+   "cxx": "c++ (GCC) 16.2.1 20261122",
+   "cmake": "cmake version 4.5.1"
+  }
+ },
+ "results": {
+  "sizes": {
+   "mem_available": 128613769216,
+   "state_cap_bytes": 8589934592,
+   "qubits_f32": 30,
+   "qubits_f64": 29,
+   "mib_per_array": 1024
+  },
+  "runs": [
+   {
+    "tool": "mem_bw",
+    "simd_build": "sse4.2",
+    "threads": 32,
+    "thread_cpus": [
+     12,
+     25,
+     2,
+     10,
+     29,
+     11,
+     23,
+     28,
+     9,
+     13,
+     1,
+     0,
+     19,
+     31,
+     4,
+     24,
+     21,
+     30,
+     18,
+     26,
+     6,
+     27,
+     20,
+     15,
+     17,
+     14,
+     7,
+     5,
+     16,
+     8,
+     3,
+     22
+    ],
+    "mib_per_array": 1024,
+    "reps": 10,
+    "first_touch_s": 0.31379,
+    "validated": true,
+    "kernels": {
+     "copy": {
+      "median_s": 0.089889,
+      "best_s": 0.089672,
+      "worst_s": 0.08997,
+      "gbps_median": 23.891,
+      "gbps_best": 23.948
+     },
+     "scale": {
+      "median_s": 0.09107,
+      "best_s": 0.090942,
+      "worst_s": 0.091131,
+      "gbps_median": 23.581,
+      "gbps_best": 23.614
+     },
+     "add": {
+      "median_s": 0.120261,
+      "best_s": 0.120185,
+      "worst_s": 0.120381,
+      "gbps_median": 26.785,
+      "gbps_best": 26.802
+     },
+     "triad": {
+      "median_s": 0.11976,
+      "best_s": 0.119574,
+      "worst_s": 0.119925,
+      "gbps_median": 26.897,
+      "gbps_best": 26.939
+     },
+     "rmw": {
+      "median_s": 0.060314,
+      "best_s": 0.060247,
+      "worst_s": 0.060455,
+      "gbps_median": 35.605,
+      "gbps_best": 35.645
+     },
+     "read": {
+      "median_s": 0.029036,
+      "best_s": 0.02895,
+      "worst_s": 0.029087,
+      "gbps_median": 36.98,
+      "gbps_best": 37.089
+     }
+    },
+    "checksum": 6.792382e+17,
+    "_pre_run": {
+     "loadavg_1m": 0.349609375,
+     "cpu_busy_fraction_0p5s": 0.0,
+     "mem_available": 128615317504
+    },
+    "build": "base",
+    "placement": "all_pus_unbound"
+   },
+   {
+    "tool": "mem_bw",
+    "simd_build": "avx2_fma",
+    "threads": 32,
+    "thread_cpus": [
+     10,
+     1,
+     12,
+     4,
+     27,
+     9,
+     25,
+     21,
+     13,
+     23,
+     8,
+     6,
+     15,
+     0,
+     30,
+     3,
+     18,
+     2,
+     24,
+     19,
+     11,
+     7,
+     14,
+     17,
+     31,
+     20,
+     29,
+     5,
+     26,
+     16,
+     28,
+     22
+    ],
+    "mib_per_array": 1024,
+    "reps": 10,
+    "first_touch_s": 0.315825,
+    "validated": true,
+    "kernels": {
+     "copy": {
+      "median_s": 0.089288,
+      "best_s": 0.089176,
+      "worst_s": 0.089531,
+      "gbps_median": 24.051,
+      "gbps_best": 24.081
+     },
+     "scale": {
+      "median_s": 0.090693,
+      "best_s": 0.090522,
+      "worst_s": 0.090821,
+      "gbps_median": 23.679,
+      "gbps_best": 23.723
+     },
+     "add": {
+      "median_s": 0.120281,
+      "best_s": 0.120059,
+      "worst_s": 0.120356,
+      "gbps_median": 26.781,
+      "gbps_best": 26.83
+     },
+     "triad": {
+      "median_s": 0.119883,
+      "best_s": 0.119775,
+      "worst_s": 0.120025,
+      "gbps_median": 26.87,
+      "gbps_best": 26.894
+     },
+     "rmw": {
+      "median_s": 0.060408,
+      "best_s": 0.060317,
+      "worst_s": 0.060457,
+      "gbps_median": 35.55,
+      "gbps_best": 35.603
+     },
+     "read": {
+      "median_s": 0.028673,
+      "best_s": 0.028441,
+      "worst_s": 0.029037,
+      "gbps_median": 37.448,
+      "gbps_best": 37.754
+     }
+    },
+    "checksum": 6.792382e+17,
+    "_pre_run": {
+     "loadavg_1m": 2.88427734375,
+     "cpu_busy_fraction_0p5s": 0.0006,
+     "mem_available": 128879071232
+    },
+    "build": "v3",
+    "placement": "all_pus_unbound"
+   },
+   {
+    "tool": "mem_bw",
+    "simd_build": "avx2_fma",
+    "threads": 32,
+    "thread_cpus": [
+     26,
+     20,
+     6,
+     5,
+     31,
+     1,
+     8,
+     12,
+     4,
+     0,
+     24,
+     17,
+     27,
+     29,
+     15,
+     2,
+     22,
+     16,
+     11,
+     19,
+     18,
+     9,
+     13,
+     10,
+     28,
+     7,
+     25,
+     21,
+     14,
+     23,
+     30,
+     3
+    ],
+    "mib_per_array": 1024,
+    "reps": 10,
+    "first_touch_s": 0.315576,
+    "validated": true,
+    "kernels": {
+     "copy": {
+      "median_s": 0.089211,
+      "best_s": 0.089117,
+      "worst_s": 0.090088,
+      "gbps_median": 24.072,
+      "gbps_best": 24.097
+     },
+     "scale": {
+      "median_s": 0.090511,
+      "best_s": 0.090262,
+      "worst_s": 0.091864,
+      "gbps_median": 23.726,
+      "gbps_best": 23.792
+     },
+     "add": {
+      "median_s": 0.12002,
+      "best_s": 0.119907,
+      "worst_s": 0.120291,
+      "gbps_median": 26.839,
+      "gbps_best": 26.864
+     },
+     "triad": {
+      "median_s": 0.119673,
+      "best_s": 0.119561,
+      "worst_s": 0.119825,
+      "gbps_median": 26.917,
+      "gbps_best": 26.942
+     },
+     "rmw": {
+      "median_s": 0.060394,
+      "best_s": 0.060253,
+      "worst_s": 0.06055,
+      "gbps_median": 35.558,
+      "gbps_best": 35.641
+     },
+     "read": {
+      "median_s": 0.028992,
+      "best_s": 0.028907,
+      "worst_s": 0.029124,
+      "gbps_median": 37.036,
+      "gbps_best": 37.144
+     }
+    },
+    "checksum": 6.792382e+17,
+    "_pre_run": {
+     "loadavg_1m": 5.2158203125,
+     "cpu_busy_fraction_0p5s": 0.0,
+     "mem_available": 128995815424
+    },
+    "build": "native",
+    "placement": "all_pus_unbound"
+   }
+  ]
+ }
+}
