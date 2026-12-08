@@ -65,7 +65,10 @@ def sec_sources(machines) -> str:
             if s in suites:
                 p, d = suites[s]
                 g = d["env"]["git"]
-                rows.append([m, s, p.name, (g["commit"] or "–")[:10], "ja" if g["dirty"] else "nein",
+                dirty = "nein"
+                if g["dirty"]:
+                    dirty = "ja: " + ", ".join(f.split()[-1] for f in g.get("dirty_files", []))
+                rows.append([m, s, p.name, (g["commit"] or "–")[:10], dirty,
                              d["env"]["timestamp_utc"]])
     return "## Quellen\n\n" + table(["Maschine", "Suite", "Datei", "Commit", "dirty", "Zeit (UTC)"], rows)
 
@@ -119,10 +122,20 @@ def sec_membw(suites) -> str:
                           "validiert"], rows))
     if "cpu_stream_ref" in suites:
         s = suites["cpu_stream_ref"][1]["results"]
-        el = s.get("array_elements")
-        rows = [[k, v["best_rate_mb_s"] / 1000] for k, v in s["kernels"].items()]
-        out += ["", f"**Gegenprobe mit dem Distributions-STREAM** (`{s['binary']}`, {el} Elemente je Array = "
-                    f"{el * 8 / 2**20:.0f} MiB; Best-Rate):", "", table(["Kernel", "GB/s (best)"], rows)]
+        out += ["", "**Unabhängige Gegenprobe:**", ""]
+        mc = s.get("mccalpin_stream")
+        if mc and "kernels" in mc:
+            rows = [[k, v["best_rate_mb_s"] / 1000] for k, v in mc["kernels"].items()]
+            out += [f"McCalpin-STREAM `{mc['binary']}` ({mc['array_elements']} Elemente je Array):", "",
+                    table(["Kernel", "GB/s (best)"], rows), ""]
+        elif mc:
+            out.append(f"* McCalpin-STREAM: übersprungen. `{mc['binary']}` ist {mc['skipped']}.")
+        npc, mb = s.get("numpy_copy_1thread"), s.get("mem_bw_1thread", {}).get("kernels", {}).get("copy")
+        if npc and mb:
+            out.append(f"* 1 Thread, {npc['mib_per_array']} MiB: `numpy.copyto` (memcpy, Non-Temporal-Stores) "
+                       f"**{npc['gbps_median']:.1f} GB/s**, mem_bw-Kopie (normale Stores, ohne Write-Allocate "
+                       f"gezählt) **{mb['gbps_median']:.1f} GB/s**, mit Write-Allocate (×1,5) "
+                       f"*abgeleitet* {1.5 * mb['gbps_median']:.1f} GB/s echter Bus-Traffic.")
     return "\n".join(out)
 
 
@@ -353,7 +366,12 @@ def sec_refs(suites) -> str:
             row.append("–" if not ka else ("✔" if ka["aer_argmax"] == ka["expected"] else "✘") +
                        (f" Stim {ka['stim_hits']}/{ka['stim_shots']}" if "stim_hits" in ka else ""))
             rows.append(row)
-        out.append("Zellen: Infidelity / max |Δψ| (global-phasen-genau).")
+        out.append("Zellen: Infidelity / max |Δψ|, global-phasen-genau verglichen. Bestanden heißt: Infidelity ≤ "
+                   f"{r['tolerances']['double_infidelity']:.0e} und max |Δψ| ≤ {r['tolerances']['double_max_abs_diff']:.0e} "
+                   f"(Aer MPS: ≤ {r['tolerances'].get('aer_mps_max_abs_diff', float('nan')):.0e}, DECISIONS D-008). "
+                   f"Aer single und Stim werden nur über die Infidelity (≤ {r['tolerances']['single_infidelity']:.0e}) "
+                   "beurteilt. Stim rechnet im Stabilizer-Formalismus ohne globale Phase, daher ist dort ein großes "
+                   "max |Δψ| bei Infidelity 0 erwartet.")
         out.append("")
         out.append(table(["Fall", "Gatter", "Qiskit SV", "quimb", "Aer MPS", "Aer single", "Stim (c64)",
                           "bekannte Antwort"], rows))
@@ -374,7 +392,9 @@ def sec_refs(suites) -> str:
             o = c["out"]
             t = o.get("wall_s", o.get("contract_s", o.get("sample_s")))
             if c["tool"] == "stim":
-                res = f"compile {o.get('compile_sampler_s', 0):.3f} s, tableau {o.get('tableau_do_s', 0):.3f} s"
+                res = (f"Samples: {c.get('shots')} Shots; compile_sampler {o.get('compile_sampler_s', 0):.3f} s; "
+                       f"TableauSimulator {o.get('tableau_do_s', 0):.3f} s (inkl. Qiskit→Stim-Konvertierung "
+                       f"{o.get('convert_s', 0):.3f} s)")
             elif c["tool"] == "aer_sv":
                 res = f"Aer time_taken {o.get('aer_time_taken_s', 0):.2f} s, fusion {o.get('fusion', {}).get('applied')}"
             elif c["tool"] in ("aer_mps", "quimb", "pauli_prop"):

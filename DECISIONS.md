@@ -58,3 +58,88 @@ scipy-Wheels. Alle drei Quellen und rocSOLVER werden mit denselben Matrizen und 
 Ergebnis wird sofort geschrieben, beim ersten Fehlschlag ist Schluss. Es gibt kein `sudo`, und Limits werden
 nicht geändert. RLIMIT_MEMLOCK (8 MiB) und `ttm.pages_limit` werden mitprotokolliert.
 **Warum:** Masterplan 3.8 "Der Rechner des Nutzers gehört dem Nutzer" und Stabilität (kein ECC).
+
+## D-008 · Aer MPS: eigene Toleranzklasse, `mps_lapack=True` stürzt ab (2026-12-08)
+**Was:** Aer `matrix_product_state` (Standard-SVD von Aer) erreicht gegenüber Aer statevector bei 12 Qubits
+eine Infidelity von ~5e-15. Einzelne Amplituden weichen aber um bis zu **4.9e-9** ab (Kicked Ising, QFT).
+Die Optionen `chop_threshold=0` und `matrix_product_state_truncation_threshold=1e-30` ändern daran nichts.
+Für Aer MPS gilt deshalb max |Δψ| ≤ 1e-7 (statt 1e-10), die Infidelity-Schranke bleibt bei 1e-12.
+**Werkzeugfehler:** `mps_lapack=True` (LAPACK-SVD) bricht mit SIGSEGV (Exit 139) ab, sobald die Bonddimension
+wächst. Reproduzierbar mit Kicked Ising n = 12 und 5 Schritten. Bei n = 12 mit 1–4 Schritten und n ≤ 10 mit
+5 Schritten läuft es durch. Reproducer: `scripts/phase0/repro/aer_mps_lapack_segfault.py`. Aer MPS wird nur in
+der Standardeinstellung genutzt.
+**Folge für Phase 5:** Aer MPS ist Vergleichswerkzeug, kein exaktes Oracle. Exakt bleiben Aer statevector
+und quimb (dicht oder vollständige Kontraktion).
+
+## D-009 · Aer extended_stabilizer: Sampling-Methode (2026-12-08)
+**Was:** Der Standard-Sampler (`resampled_metropolis`) liefert beim Hidden Shift mit 20 und 40 Qubits fast
+nur zufällige Bitstrings, obwohl der Statevector die bekannte Antwort mit p = 1 bestätigt. Die Aer-Doku nennt
+genau diese Grenze: Schaltkreise mit vielen Ausgängen der Wahrscheinlichkeit 0. `norm_estimation` liefert
+10/10 korrekt, ist aber sehr langsam: 39 s für 10 Shots bei n = 8 (28 T) und 942 s für 10 Shots bei n = 20
+(14 T), Vorab-Messung vom 2026-12-08. Die belastbaren Zahlen stehen in `refs_baseline`.
+**Entscheidung:** Korrektheitsprüfungen laufen mit `norm_estimation`. Die Baseline enthält beide Methoden,
+klar beschriftet.
+**Folge für Phase 7:** Der geplante Aer-Vergleich bei 40–60 Qubits und 20–60 T ist mit `norm_estimation`
+wahrscheinlich nicht in vertretbarer Zeit machbar. In Phase 7 Vergleichsgrößen wählen, die Aer schnell
+liefert (z. B. Wahrscheinlichkeiten nicht-degenerierter Ausgaben), oder den Vergleich auf kleinere N begrenzen.
+
+## D-010 · Aer statevector-Baselines ohne Lichtkegel-Trunkierung (2026-12-08)
+**Was:** Aer entfernt standardmäßig Qubits außerhalb des Lichtkegels der gespeicherten Observable
+(`enable_truncation=True`). Im ersten Lauf "simulierte" Aer 30 Qubits in 0,3 ms (required_memory_mb = 1).
+Durchsatz-Baselines laufen deshalb mit `enable_truncation=False`.
+**Folge für den Router (Phase 8):** Lichtkegel-Trunkierung ist ein billiger, wirksamer Vorpass für
+Erwartungswerte. Aer macht das bereits, QuantumGurke sollte es auch tun.
+
+## D-011 · Bandbreite: Zählweise und unabhängige Gegenprobe (2026-12-08)
+**Was:** `/usr/bin/stream` ist auf CachyOS ImageMagick, nicht McCalpins STREAM. Das wird erkannt und
+übersprungen. Als unabhängige Gegenprobe dient `numpy.copyto` (memcpy mit Non-Temporal-Stores) mit
+**42,0 GB/s** auf einem Kern, gegenüber **26,6 GB/s** für die mem_bw-Kopie auf einem Kern, die STREAM-üblich
+ohne Write-Allocate gezählt wird. Mit Write-Allocate (×1,5) sind das ~40 GB/s echter Bus-Traffic. Beide
+Messungen sind also konsistent.
+**Folgerungen (Messwerte in `cpu_membw`, `cpu_placement`, `cpu_svkernel`):**
+* Ein Gatter-Durchlauf (in-place RMW) erreicht mit allen 32 Threads ~34,5 GB/s. Mit 1–8 Threads, über beide
+  L3-Domänen verteilt, sind es ~38–40 GB/s: Mehr Threads machen bandbreitengebundene Durchläufe hier
+  *langsamer*.
+* Der 1-Qubit-Kernel liegt in jedem Build (SSE4.2 wie AVX2) bei der RMW-Bandbreite. Die SIMD-Stufe ist für
+  einzelne Gatter irrelevant und zählt nur für fusionierte (rechenintensive) Gatter.
+* Out-of-place-Schreiben (Kompression in E-OOC, Kopien) sollte Non-Temporal-Stores nutzen, sonst kostet
+  Write-Allocate ein Drittel der Bandbreite.
+
+## D-012 · Messbefunde Monster und ihre Folgen für spätere Phasen (2026-12-08)
+Alle Zahlen stammen aus `HARDWARE_BASELINE.md` bzw. den dort gelisteten Roh-JSONs. Die Punkte sind *vorläufige*
+Richtungsentscheidungen. Die endgültige Entscheidung fällt in der jeweiligen Phase mit den echten Kernels.
+
+1. **Threads für Durchläufe (E-SV CPU, Phase 2):** In-place-RMW erreicht 42,5 GB/s mit 2 Threads (einer pro
+   L3-Domäne) und 34,5 GB/s mit 32 Threads. Die Probe soll die Threadzahl für bandbreitengebundene Durchläufe
+   messen statt pauschal alle Threads zu nehmen, mit einem Thread pro Kern über die L3-Domänen verteilt.
+   Fusionierte Gatter brauchen dagegen mehr Threads: dicht 4q mit 8 Threads 15,9 GB/s, mit 32 Threads 27–29 GB/s.
+2. **Fusionsgrad CPU:** Die naiven dichten k-Qubit-Kernels halten bei f32 bis k = 4 auf niedrigen Ziel-Qubits
+   ≈ 30 GB/s und fallen bei k = 5 auf 20–24 GB/s. Startwert Fusionsgrad 4, mit den Highway-Kernels in Phase 2
+   neu messen. Der v3-Build (AVX2) ist beim generischen f32-Kernel für k = 1–2 reproduzierbar *langsamer* als
+   SSE4.2 (23–27 statt 32 GB/s, in zwei Läufen gesehen). Das ist ein Codegen-Effekt, auf den man in Phase 2
+   achten muss.
+3. **GPU in-core (Phase 3):** 1-Qubit-Durchläufe laufen im VRAM mit ≈ 590 GB/s effektiv, ~17× die
+   CPU-RAM-Rate, auch in **FP64**: Bandbreitengebunden schadet die FP64-Rate von 1:19 (dgemm 0,65 gegen sgemm
+   12,2 TFLOP/s) nicht. Masterplan 1.3 ("FP64 nur auf der CPU") ist für einfache Durchläufe zu streng und gilt
+   nur für rechenintensive (fusionierte) Gatter. FP64 bei k = 3 liegt bei 194 GB/s, bei k = 4 bei 27–42 GB/s.
+   Korrekturkandidat für den Masterplan, Entscheidung in Phase 3. Der naive dichte GPU-Kernel bricht schon in
+   FP32 bei k ≥ 4 ein (100–140 GB/s, Registerdruck). Phase 3 braucht gekachelte Fusions-Kernels.
+4. **E-OOC (Phase 6):** PCIe liefert 28,4 GB/s pro Richtung und 39,5 GB/s bidirektional (B550 = PCIe 4.0;
+   gepinnter und normaler Host-Speicher gleich schnell). *Abgeleitet:* Ein Durchlauf über 64 GiB komprimierten
+   Zustand braucht über die GPU ≥ 2 × 64 GiB / 39,5 GB/s ≈ 3,5 s, auf der CPU in-place
+   ≥ 2 × 64 GiB / 34,5–42,5 GB/s ≈ 3,2–4,0 s. Beides ist durch den RAM begrenzt, die GPU bringt pro Durchlauf
+   keinen Bandbreitengewinn. Sie lohnt nur, wenn auf der CPU die Rechenarbeit (Dekompression, Fusion)
+   limitiert. Vorläufig ist der CPU-Pfad primär, die Entscheidung fällt per Messung in Phase 6.
+5. **Pinning (Phase 6):** `hipHostRegister` und `hipHostMalloc` funktionieren bis zur getesteten Obergrenze
+   von 96 GiB. Register kostet ~9 ms/GiB, HostMalloc ~0,12 s/GiB. Weder `ttm.pages_limit` (62,9 GiB) noch
+   RLIMIT_MEMLOCK (8 MiB) begrenzen das. Der gesamte E-OOC-Zustand (35 Qubits bei 12 Bit ≈ 96 GiB) lässt sich
+   also pinnen, Staging-Puffer sind auf dieser Maschine nicht nötig. Für andere Systeme bleibt der Fallback im
+   Plan.
+6. **SVD für E-MPS (Phase 5):** Die CPU gewinnt bei allen Größen ≤ 2048. MKL `gesdd` ist am schnellsten,
+   OpenBLAS aus den pip-Wheels braucht mit `gesdd` das 1,1–2,3-Fache. Mit OpenBLAS ist `gesvd` ab n = 1024
+   katastrophal langsam (n = 2048 c64: 43,6 s gegen 1,28 s mit `gesdd`). rocSOLVER ist bei allen Größen
+   langsamer als MKL und in complex64 ungenauer (rel. Rekonstruktionsfehler 5e-5 bis 1,2e-4 gegen ~2e-6 auf der
+   CPU). System-Referenz-LAPACK ist 10–20× langsamer als MKL. **Vorläufig:** SVD auf der CPU mit `gesdd`, nie
+   gegen Referenz-LAPACK linken. Die GPU kommt nur in Frage, wenn Phase 5 bei größeren n etwas anderes zeigt.
+7. **Vergleichswerte für Phase 2:** Aer statevector braucht für Random-Brickwork mit 30 Qubits und Tiefe 10
+   (445 Gatter, Fusion an) 59,3 s (single) bzw. 82,9 s (double), alle 32 Threads.

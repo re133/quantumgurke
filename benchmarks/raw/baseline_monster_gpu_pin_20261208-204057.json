@@ -1,0 +1,684 @@
+{
+ "suite": "gpu_pin",
+ "machine": "monster",
+ "env": {
+  "timestamp_utc": "2026-12-08T19:44:04+00:00",
+  "git": {
+   "commit": "8867dced3f754b0b0160fffc0ca174fc7de6015a",
+   "dirty": true,
+   "dirty_files": [
+    "M DECISIONS.md"
+   ]
+  },
+  "platform": {
+   "system": "Linux",
+   "kernel": "7.3.8-1-cachyos",
+   "kernel_build": "#1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000",
+   "machine": "x86_64",
+   "os_release": [
+    "NAME=\"CachyOS Linux\"",
+    "PRETTY_NAME=\"CachyOS\""
+   ],
+   "python": "3.14.10"
+  },
+  "cpu": {
+   "model": "AMD Ryzen 9 5900XT 16-Core Processor",
+   "machine": "x86_64",
+   "logical_cpus": 32,
+   "simd_flags": [
+    "sse4_2",
+    "avx",
+    "avx2",
+    "fma"
+   ],
+   "l3_domains": [
+    {
+     "cpus": "0-7,16-23",
+     "size": "32768K"
+    },
+    {
+     "cpus": "8-15,24-31",
+     "size": "32768K"
+    }
+   ],
+   "governor": "performance",
+   "scaling_driver": "amd-pstate-epp",
+   "boost": "1",
+   "amd_pstate_status": "active"
+  },
+  "memory": {
+   "MemTotal": 134975950848,
+   "MemAvailable": 129619611648,
+   "MemFree": 117147054080,
+   "SwapTotal": 134975844352,
+   "SwapFree": 134971760640,
+   "HugePages_Total": 0,
+   "Hugepagesize": 2097152,
+   "AnonHugePages": 1149239296
+  },
+  "cgroup_memory_max": "max",
+  "rlimit_memlock": [
+   8388608,
+   8388608
+  ],
+  "thp_enabled": "[always] madvise never",
+  "thp_defrag": "always defer [defer+madvise] madvise never",
+  "loadavg": [
+   1.26171875,
+   5.6728515625,
+   6.712890625
+  ],
+  "board": {
+   "vendor": "Micro-Star International Co., Ltd.",
+   "name": "MAG B550 TOMAHAWK (MS-7C91)",
+   "bios_version": "A.J0",
+   "bios_date": "09/05/2025",
+   "device_tree_model": null
+  },
+  "bios_settings": {
+   "pbo_curve_optimizer": "not recorded, user to supply",
+   "ram_timings": "not recorded, user to supply",
+   "ram_speed": "not recorded, user to supply"
+  },
+  "rocm": {
+   "rocm_version": "10.2.0",
+   "hip_version": "7.17.0-0000000",
+   "ttm_pages_limit": "16476556",
+   "amdgpu_no_system_mem_limit": "N"
+  },
+  "cuda": null,
+  "compiler": {
+   "cxx": "c++ (GCC) 16.2.1 20261122",
+   "cmake": "cmake version 4.5.1"
+  }
+ },
+ "results": {
+  "reserve_gib": 16.0,
+  "steps_planned": [
+   1.0,
+   2.0,
+   4.0,
+   8.0,
+   16.0,
+   32.0,
+   48.0,
+   56.0,
+   60.0,
+   62.0,
+   64.0,
+   72.0,
+   80.0,
+   96.0
+  ],
+  "rlimit_memlock": [
+   8388608,
+   8388608
+  ],
+  "series": {
+   "register": [
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 1.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.0211,
+     "touch_s": 0.0466,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 6.83154296875,
+      "cpu_busy_fraction_0p5s": 0.0019,
+      "mem_available": 129708507136
+     },
+     "wall_s": 0.8,
+     "mem_available_before_gib": 120.8
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 2.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.0305,
+     "touch_s": 0.093,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 6.2841796875,
+      "cpu_busy_fraction_0p5s": 0.0006,
+      "mem_available": 129686032384
+     },
+     "wall_s": 0.86,
+     "mem_available_before_gib": 120.78
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 4.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.0482,
+     "touch_s": 0.1861,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 6.2841796875,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129583067136
+     },
+     "wall_s": 0.98,
+     "mem_available_before_gib": 120.68
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 8.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.0846,
+     "touch_s": 0.3724,
+     "tail_slice_h2d_gbps_best": 28.453,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 5.78076171875,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129702633472
+     },
+     "wall_s": 1.22,
+     "mem_available_before_gib": 120.79
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 16.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.1586,
+     "touch_s": 0.7488,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 5.3173828125,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129293484032
+     },
+     "wall_s": 1.72,
+     "mem_available_before_gib": 120.41
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 32.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.3015,
+     "touch_s": 1.4936,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 5.3173828125,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129678999552
+     },
+     "wall_s": 2.67,
+     "mem_available_before_gib": 120.77
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 48.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.447,
+     "touch_s": 2.2455,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 4.89111328125,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129220067328
+     },
+     "wall_s": 3.64,
+     "mem_available_before_gib": 120.34
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 56.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.52,
+     "touch_s": 2.6213,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 4.5791015625,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129351548928
+     },
+     "wall_s": 4.14,
+     "mem_available_before_gib": 120.47
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 60.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.5548,
+     "touch_s": 2.7944,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 3.875,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129251086336
+     },
+     "wall_s": 4.29,
+     "mem_available_before_gib": 120.37
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 62.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.5721,
+     "touch_s": 2.8885,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 3.64453125,
+      "cpu_busy_fraction_0p5s": 0.0019,
+      "mem_available": 129356984320
+     },
+     "wall_s": 4.47,
+     "mem_available_before_gib": 120.46
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 64.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.5929,
+     "touch_s": 2.981,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 3.4326171875,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129473785856
+     },
+     "wall_s": 4.61,
+     "mem_available_before_gib": 120.58
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 72.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.6614,
+     "touch_s": 3.3725,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 2.978515625,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129171566592
+     },
+     "wall_s": 5.05,
+     "mem_available_before_gib": 120.3
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 80.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.7383,
+     "touch_s": 3.7265,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 2.81982421875,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129149652992
+     },
+     "wall_s": 5.49,
+     "mem_available_before_gib": 120.28
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "register",
+     "gib": 96.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.8789,
+     "touch_s": 4.5084,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0,
+     "_pre_run": {
+      "loadavg_1m": 2.45947265625,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 128944500736
+     },
+     "wall_s": 6.44,
+     "mem_available_before_gib": 120.07
+    }
+   ],
+   "hostmalloc": [
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 1.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.1315,
+     "touch_s": 0.0021,
+     "tail_slice_h2d_gbps_best": 28.344,
+     "unpin_s": 0.0017,
+     "_pre_run": {
+      "loadavg_1m": 2.34228515625,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129398464512
+     },
+     "wall_s": 0.86,
+     "mem_available_before_gib": 120.51
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 2.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.2516,
+     "touch_s": 0.0045,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0032,
+     "_pre_run": {
+      "loadavg_1m": 2.154296875,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129405747200
+     },
+     "wall_s": 0.98,
+     "mem_available_before_gib": 120.52
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 4.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.4925,
+     "touch_s": 0.0108,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0058,
+     "_pre_run": {
+      "loadavg_1m": 2.154296875,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129422454784
+     },
+     "wall_s": 1.24,
+     "mem_available_before_gib": 120.53
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 8.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 0.9711,
+     "touch_s": 0.0219,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0114,
+     "_pre_run": {
+      "loadavg_1m": 2.0615234375,
+      "cpu_busy_fraction_0p5s": 0.0006,
+      "mem_available": 129232330752
+     },
+     "wall_s": 1.73,
+     "mem_available_before_gib": 120.35
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 16.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 1.9374,
+     "touch_s": 0.0434,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0234,
+     "_pre_run": {
+      "loadavg_1m": 1.89599609375,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129151918080
+     },
+     "wall_s": 2.73,
+     "mem_available_before_gib": 120.22
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 32.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 3.8548,
+     "touch_s": 0.0677,
+     "tail_slice_h2d_gbps_best": 28.453,
+     "unpin_s": 0.0461,
+     "_pre_run": {
+      "loadavg_1m": 1.744140625,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129046056960
+     },
+     "wall_s": 4.7,
+     "mem_available_before_gib": 120.18
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 48.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 5.7723,
+     "touch_s": 0.102,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0689,
+     "_pre_run": {
+      "loadavg_1m": 1.68408203125,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129539084288
+     },
+     "wall_s": 6.67,
+     "mem_available_before_gib": 120.64
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 56.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 6.7402,
+     "touch_s": 0.1537,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.0795,
+     "_pre_run": {
+      "loadavg_1m": 1.572265625,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129644249088
+     },
+     "wall_s": 7.7,
+     "mem_available_before_gib": 120.74
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 60.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 7.2181,
+     "touch_s": 0.1641,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0861,
+     "_pre_run": {
+      "loadavg_1m": 1.40380859375,
+      "cpu_busy_fraction_0p5s": 0.0006,
+      "mem_available": 129665789952
+     },
+     "wall_s": 8.19,
+     "mem_available_before_gib": 120.76
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 62.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 7.4598,
+     "touch_s": 0.169,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0891,
+     "_pre_run": {
+      "loadavg_1m": 1.26123046875,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129231044608
+     },
+     "wall_s": 8.44,
+     "mem_available_before_gib": 120.36
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 64.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 7.6922,
+     "touch_s": 0.1747,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.0918,
+     "_pre_run": {
+      "loadavg_1m": 1.220703125,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129664409600
+     },
+     "wall_s": 8.69,
+     "mem_available_before_gib": 120.76
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 72.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 8.6683,
+     "touch_s": 0.1966,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.1031,
+     "_pre_run": {
+      "loadavg_1m": 1.18603515625,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129655169024
+     },
+     "wall_s": 9.7,
+     "mem_available_before_gib": 120.75
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 80.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 9.612,
+     "touch_s": 0.2188,
+     "tail_slice_h2d_gbps_best": 28.452,
+     "unpin_s": 0.1145,
+     "_pre_run": {
+      "loadavg_1m": 1.2373046875,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129668440064
+     },
+     "wall_s": 10.67,
+     "mem_available_before_gib": 120.76
+    },
+    {
+     "tool": "pin_probe",
+     "mode": "hostmalloc",
+     "gib": 96.0,
+     "ok": true,
+     "hip_error": "no error",
+     "errno": 0,
+     "errno_str": "",
+     "pin_s": 11.5239,
+     "touch_s": 0.2047,
+     "tail_slice_h2d_gbps_best": 28.451,
+     "unpin_s": 0.1365,
+     "_pre_run": {
+      "loadavg_1m": 1.34521484375,
+      "cpu_busy_fraction_0p5s": 0.0,
+      "mem_available": 129468821504
+     },
+     "wall_s": 12.59,
+     "mem_available_before_gib": 120.54
+    }
+   ]
+  }
+ }
+}

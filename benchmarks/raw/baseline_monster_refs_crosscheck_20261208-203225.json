@@ -1,0 +1,575 @@
+{
+ "suite": "refs_crosscheck",
+ "machine": "monster",
+ "env": {
+  "timestamp_utc": "2026-12-08T19:32:25+00:00",
+  "git": {
+   "commit": "8867dced3f754b0b0160fffc0ca174fc7de6015a",
+   "dirty": false,
+   "dirty_files": []
+  },
+  "platform": {
+   "system": "Linux",
+   "kernel": "7.3.8-1-cachyos",
+   "kernel_build": "#1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000",
+   "machine": "x86_64",
+   "os_release": [
+    "NAME=\"CachyOS Linux\"",
+    "PRETTY_NAME=\"CachyOS\""
+   ],
+   "python": "3.14.10"
+  },
+  "cpu": {
+   "model": "AMD Ryzen 9 5900XT 16-Core Processor",
+   "machine": "x86_64",
+   "logical_cpus": 32,
+   "simd_flags": [
+    "sse4_2",
+    "avx",
+    "avx2",
+    "fma"
+   ],
+   "l3_domains": [
+    {
+     "cpus": "0-7,16-23",
+     "size": "32768K"
+    },
+    {
+     "cpus": "8-15,24-31",
+     "size": "32768K"
+    }
+   ],
+   "governor": "performance",
+   "scaling_driver": "amd-pstate-epp",
+   "boost": "1",
+   "amd_pstate_status": "active"
+  },
+  "memory": {
+   "MemTotal": 134975950848,
+   "MemAvailable": 129343602688,
+   "MemFree": 116881203200,
+   "SwapTotal": 134975844352,
+   "SwapFree": 134971760640,
+   "HugePages_Total": 0,
+   "Hugepagesize": 2097152,
+   "AnonHugePages": 1340080128
+  },
+  "cgroup_memory_max": "max",
+  "rlimit_memlock": [
+   8388608,
+   8388608
+  ],
+  "thp_enabled": "[always] madvise never",
+  "thp_defrag": "always defer [defer+madvise] madvise never",
+  "loadavg": [
+   2.69287109375,
+   2.8466796875,
+   3.65673828125
+  ],
+  "board": {
+   "vendor": "Micro-Star International Co., Ltd.",
+   "name": "MAG B550 TOMAHAWK (MS-7C91)",
+   "bios_version": "A.J0",
+   "bios_date": "09/05/2025",
+   "device_tree_model": null
+  },
+  "bios_settings": {
+   "pbo_curve_optimizer": "not recorded, user to supply",
+   "ram_timings": "not recorded, user to supply",
+   "ram_speed": "not recorded, user to supply"
+  },
+  "rocm": {
+   "rocm_version": "10.2.0",
+   "hip_version": "7.17.0-0000000",
+   "ttm_pages_limit": "16476556",
+   "amdgpu_no_system_mem_limit": "N"
+  },
+  "cuda": null,
+  "compiler": {
+   "cxx": "c++ (GCC) 16.2.1 20261122",
+   "cmake": "cmake version 4.5.1"
+  }
+ },
+ "results": {
+  "tolerances": {
+   "double_infidelity": 1e-12,
+   "double_max_abs_diff": 1e-10,
+   "single_infidelity": 1e-06,
+   "aer_mps_max_abs_diff": 1e-07,
+   "expectation_abs_diff": 1e-10
+  },
+  "conventions": {
+   "aer_index_of_q0": 1,
+   "quimb_dense_index_of_q0": 4,
+   "stim_little_index_of_q0": 1,
+   "pyzx_matrix_col0_index_of_q0": 4,
+   "expected": {
+    "aer_index_of_q0": 1,
+    "quimb_dense_index_of_q0": 4,
+    "stim_little_index_of_q0": 1,
+    "pyzx_matrix_col0_index_of_q0": 4
+   },
+   "pass": true
+  },
+  "cases": [
+   {
+    "name": "clifford_random_n12_d8_seed1",
+    "qubits": 12,
+    "gates": 131,
+    "ops": {
+     "cx": 48,
+     "z": 18,
+     "s": 15,
+     "sdg": 15,
+     "x": 14,
+     "h": 11,
+     "y": 10
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 2.220446049250313e-16,
+      "max_abs_diff": 5.317837073431449e-17,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 1.1102230246251565e-16,
+      "max_abs_diff": 9.44158935152406e-16,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 0.0,
+      "max_abs_diff": 2.3915796623926842e-14,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 0.0,
+      "max_abs_diff": 4.481641377451773e-09,
+      "pass": true
+     },
+     "stim_state_vector_c64": {
+      "infidelity": 0.0,
+      "max_abs_diff": 0.08838834689196738,
+      "pass": true
+     }
+    }
+   },
+   {
+    "name": "hidden_shift_n12_ccz0_seed2",
+    "qubits": 12,
+    "gates": 68,
+    "ops": {
+     "h": 36,
+     "cz": 18,
+     "x": 14
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 3.1406008763582193e-15,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 0.0,
+      "max_abs_diff": 6.8215159609660805e-15,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 0.0,
+      "max_abs_diff": 2.662711915447181e-15,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 0.0,
+      "max_abs_diff": 1.1920928943975895e-07,
+      "pass": true
+     },
+     "stim_state_vector_c64": {
+      "infidelity": 0.0,
+      "max_abs_diff": 1.4737639019453393e-15,
+      "pass": true
+     }
+    },
+    "known_answer": {
+     "expected": 3430,
+     "aer_argmax": 3430,
+     "aer_prob": 0.9999999999999998,
+     "stim_hits": 64,
+     "stim_shots": 64
+    }
+   },
+   {
+    "name": "hidden_shift_n12_ccz3_seed3",
+    "qubits": 12,
+    "gates": 72,
+    "ops": {
+     "h": 36,
+     "x": 18,
+     "cz": 12,
+     "ccz": 6
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 3.1406008763582193e-15,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 0.0,
+      "max_abs_diff": 6.713143210156451e-15,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 0.0,
+      "max_abs_diff": 8.7177257516949e-12,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 0.0,
+      "max_abs_diff": 1.1920928943975895e-07,
+      "pass": true
+     }
+    },
+    "known_answer": {
+     "expected": 3323,
+     "aer_argmax": 3323,
+     "aer_prob": 0.9999999999999998
+    }
+   },
+   {
+    "name": "qaoa_1d_n12_p2_seed4",
+    "qubits": 12,
+    "gates": 60,
+    "ops": {
+     "rzz": 24,
+     "rx": 24,
+     "h": 12
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 5.56803001126317e-17,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 0.0,
+      "max_abs_diff": 8.977031618270299e-16,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 0.0,
+      "max_abs_diff": 6.856086113608007e-12,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 7.194245199571014e-14,
+      "max_abs_diff": 2.07333710975381e-08,
+      "pass": true
+     }
+    }
+   },
+   {
+    "name": "qaoa_2d_r3_c4_p2_seed5",
+    "qubits": 12,
+    "gates": 70,
+    "ops": {
+     "rzz": 34,
+     "rx": 24,
+     "h": 12
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 7.64066433232334e-17,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 2.220446049250313e-16,
+      "max_abs_diff": 1.4442435715265264e-15,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 7.771561172376096e-16,
+      "max_abs_diff": 9.547120961187926e-12,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 8.948397578478762e-14,
+      "max_abs_diff": 2.0944807829212196e-08,
+      "pass": true
+     }
+    }
+   },
+   {
+    "name": "kicked_ising_1d_n12_steps5_th0.3",
+    "qubits": 12,
+    "gates": 115,
+    "ops": {
+     "rx": 60,
+     "rzz": 55
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 8.671119018262734e-16,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 0.0,
+      "max_abs_diff": 3.7459457912056905e-14,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 4.884981308350689e-15,
+      "max_abs_diff": 4.945242021202354e-09,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 5.129230373768223e-14,
+      "max_abs_diff": 1.2446671726637476e-06,
+      "pass": true
+     }
+    }
+   },
+   {
+    "name": "qft_product_n12_seed6",
+    "qubits": 12,
+    "gates": 108,
+    "ops": {
+     "cp": 66,
+     "ry": 12,
+     "rz": 12,
+     "h": 12,
+     "swap": 6
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 1.1179212753924265e-16,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 0.0,
+      "max_abs_diff": 2.151068301946487e-15,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 4.440892098500626e-16,
+      "max_abs_diff": 1.5163251382171126e-09,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 7.09432512735475e-14,
+      "max_abs_diff": 4.189999518755969e-08,
+      "pass": true
+     }
+    }
+   },
+   {
+    "name": "random_brickwork_n12_d8_seed7",
+    "qubits": 12,
+    "gates": 140,
+    "ops": {
+     "u": 96,
+     "cz": 44
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 8.783938091597279e-17,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 1.1102230246251565e-16,
+      "max_abs_diff": 6.50333926369705e-16,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 0.0,
+      "max_abs_diff": 1.326799242543064e-11,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 1.8196555373606316e-13,
+      "max_abs_diff": 3.499791977557293e-08,
+      "pass": true
+     }
+    }
+   },
+   {
+    "name": "clifford_random_mirror_n12_d8_seed1",
+    "qubits": 12,
+    "gates": 262,
+    "ops": {
+     "cx": 96,
+     "z": 36,
+     "s": 30,
+     "sdg": 30,
+     "x": 28,
+     "h": 22,
+     "y": 20
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 2.031470483115604e-15,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 0.0,
+      "max_abs_diff": 4.331432532394062e-14,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 0.0,
+      "max_abs_diff": 6.4449082665329346e-15,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 0.0,
+      "max_abs_diff": 1.1920928943975895e-07,
+      "pass": true
+     },
+     "stim_state_vector_c64": {
+      "infidelity": 0.0,
+      "max_abs_diff": 1.1686997713255548e-15,
+      "pass": true
+     }
+    },
+    "known_answer": {
+     "expected": 0,
+     "aer_argmax": 0,
+     "aer_prob": 0.9999999999999998,
+     "stim_hits": 64,
+     "stim_shots": 64
+    }
+   },
+   {
+    "name": "qft_product_mirror_n12_seed6",
+    "qubits": 12,
+    "gates": 216,
+    "ops": {
+     "cp": 132,
+     "ry": 24,
+     "rz": 24,
+     "h": 24,
+     "swap": 12
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 2.5801487043199638e-15,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 0.0,
+      "max_abs_diff": 4.8853893725524167e-14,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 0.0,
+      "max_abs_diff": 3.326309854424998e-10,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 1.5121237595394632e-13,
+      "max_abs_diff": 1.074071331527727e-06,
+      "pass": true
+     }
+    },
+    "known_answer": {
+     "expected": 0,
+     "aer_argmax": 0,
+     "aer_prob": 0.9999999999999998
+    }
+   },
+   {
+    "name": "random_brickwork_mirror_n12_d8_seed7",
+    "qubits": 12,
+    "gates": 280,
+    "ops": {
+     "u": 192,
+     "cz": 88
+    },
+    "checks": {
+     "qiskit_statevector": {
+      "infidelity": 0.0,
+      "max_abs_diff": 2.8806322480755487e-16,
+      "pass": true
+     },
+     "quimb_dense": {
+      "infidelity": 0.0,
+      "max_abs_diff": 1.576559356895628e-14,
+      "pass": true
+     },
+     "aer_mps": {
+      "infidelity": 0.0,
+      "max_abs_diff": 3.170029615446238e-11,
+      "pass": true
+     },
+     "aer_statevector_single": {
+      "infidelity": 3.2729374765949615e-13,
+      "max_abs_diff": 2.4267022346303745e-07,
+      "pass": true
+     }
+    },
+    "known_answer": {
+     "expected": 0,
+     "aer_argmax": 0,
+     "aer_prob": 1.0000000000000009
+    }
+   }
+  ],
+  "pauli_prop_exact": [
+   {
+    "case": "kicked_ising_1d_n12_steps5_th0.3",
+    "observable": "[('Z', [6])]",
+    "statevector": 0.9542908624134607,
+    "pauli_prop": 0.9542908624134653,
+    "abs_diff": 4.551914400963142e-15,
+    "terms": 16796,
+    "truncated_one_norm": 0.0,
+    "seconds": 0.05353459599973576,
+    "pass": true
+   },
+   {
+    "case": "qaoa_1d_n12_p2_seed4",
+    "observable": "[('ZZ', [5, 6])]",
+    "statevector": -0.012278108225884966,
+    "pauli_prop": -0.012278108225884984,
+    "abs_diff": 1.734723475976807e-17,
+    "terms": 43,
+    "truncated_one_norm": 0.0,
+    "seconds": 0.014025503999619104,
+    "pass": true
+   }
+  ],
+  "extended_stabilizer_known_answer": {
+   "case": "hidden_shift_n8_ccz2_seed11",
+   "sampling_method": "norm_estimation",
+   "shots": 5,
+   "hits": 5,
+   "seconds": 11.95726314500007,
+   "pass": true
+  },
+  "pyzx": {
+   "case": "hidden_shift_n8_ccz2_seed11",
+   "translation_max_abs_diff": 4.043839307563864e-16,
+   "tcount_before": 28,
+   "tcount_after_full_reduce": 16,
+   "optimised_equals_original": true,
+   "pass": true
+  },
+  "all_pass": true,
+  "versions": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "stim": "1.16.0",
+   "qiskit": "2.6.3",
+   "qiskit-aer": "0.18.4",
+   "quimb": "1.16.0",
+   "cotengra": "0.8.4",
+   "pyzx": "0.10.9",
+   "pauli-prop": "0.2.1"
+  }
+ }
+}
