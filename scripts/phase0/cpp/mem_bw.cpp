@@ -70,7 +70,7 @@ int main(int argc, char** argv) {
 
     double sum = 0.0;
     t0 = now_s();
-#pragma omp parallel for schedule(static) reduction(+ : sum)
+#pragma omp parallel for simd schedule(static) reduction(+ : sum)
     for (size_t i = 0; i < n; ++i) sum += a[i];
     t[5] = now_s() - t0;
     sink = sink + sum;

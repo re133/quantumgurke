@@ -127,20 +127,53 @@ def suite_membw(machine: str, sizes: dict) -> None:
 
 
 def suite_stream_ref(machine: str) -> None:
+    """Independent cross-check of the bandwidth numbers, not using mem_bw.cpp.
+
+    1. McCalpin's STREAM if a binary that really is STREAM is on PATH (on CachyOS /usr/bin/stream is
+       ImageMagick's 'stream', which is detected and ignored).
+    2. numpy single-thread copy (np.copyto, memcpy underneath) against mem_bw's 1-thread copy.
+    """
+    import time
+
+    import numpy as np
+
+    res: dict = {}
     exe = shutil.which("stream")
-    if not exe:
-        print("cpu_stream_ref: no 'stream' binary, skipped")
-        return
-    out = subprocess.run([exe], capture_output=True, text=True, env={**os.environ,
-                                                                     "OMP_NUM_THREADS": str(os.cpu_count())})
-    rates = {}
-    for line in out.stdout.splitlines():
-        m = re.match(r"^(Copy|Scale|Add|Triad):\s+([\d.]+)", line)
-        if m:
-            rates[m.group(1).lower()] = {"best_rate_mb_s": float(m.group(2))}
-    size = re.search(r"Array size = (\d+)", out.stdout)
-    res = {"binary": exe, "array_elements": int(size.group(1)) if size else None, "kernels": rates,
-           "stdout": out.stdout.splitlines()}
+    if exe:
+        out = subprocess.run([exe], capture_output=True, text=True, timeout=600,
+                             env={**os.environ, "OMP_NUM_THREADS": str(os.cpu_count())})
+        if "STREAM version" in out.stdout:
+            rates = {}
+            for line in out.stdout.splitlines():
+                m = re.match(r"^(Copy|Scale|Add|Triad):\s+([\d.]+)", line)
+                if m:
+                    rates[m.group(1).lower()] = {"best_rate_mb_s": float(m.group(2))}
+            size = re.search(r"Array size = (\d+)", out.stdout)
+            res["mccalpin_stream"] = {"binary": exe, "array_elements": int(size.group(1)) if size else None,
+                                      "kernels": rates}
+        else:
+            res["mccalpin_stream"] = {"binary": exe, "skipped": "not McCalpin STREAM (first line: "
+                                      + (out.stdout.splitlines() or [""])[0][:80] + ")"}
+    n = (sizes_mib := min(1024, C.mem_available_bytes() // (8 << 20))) * (1 << 20) // 8
+    a = np.ones(n)
+    b = np.zeros(n)
+    times = []
+    pre = C.pre_run_snapshot()
+    for it in range(11):
+        t0 = time.perf_counter()
+        np.copyto(b, a)
+        t = time.perf_counter() - t0
+        if it > 0:
+            times.append(t)
+    times.sort()
+    res["numpy_copy_1thread"] = {"mib_per_array": sizes_mib, "gbps_median": 16 * n / times[5] / 1e9,
+                                 "gbps_best": 16 * n / times[0] / 1e9, "counted_bytes_per_elem": 16,
+                                 "numpy": np.__version__, "_pre_run": pre}
+    env = {"OMP_NUM_THREADS": "1", "OMP_PLACES": "{0}", "OMP_PROC_BIND": "true"}
+    r = C.run_json([binary("mem_bw_base"), "--mib-per-array", str(sizes_mib), "--reps", "10"], env=env)
+    res["mem_bw_1thread"] = r
+    print(f"  numpy copy 1 thread {res['numpy_copy_1thread']['gbps_median']:.1f} GB/s vs mem_bw copy 1 thread "
+          f"{r.get('kernels', {}).get('copy', {}).get('gbps_median')} GB/s")
     print("cpu_stream_ref ->", C.write_raw("cpu_stream_ref", res, machine))
 
 

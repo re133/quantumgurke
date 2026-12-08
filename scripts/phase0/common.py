@@ -198,20 +198,49 @@ def write_raw(suite: str, payload: dict, machine: str | None = None) -> Path:
     return path
 
 
+def cpu_busy_fraction(interval: float = 0.5) -> float | None:
+    """Fraction of all CPUs busy during `interval` seconds (from /proc/stat), i.e. foreign load."""
+    def snap():
+        line = (_read("/proc/stat", "") or "").splitlines()[0].split()
+        vals = [int(x) for x in line[1:]]
+        return sum(vals), vals[3] + (vals[4] if len(vals) > 4 else 0)
+    try:
+        t0, i0 = snap()
+        import time
+        time.sleep(interval)
+        t1, i1 = snap()
+    except (IndexError, ValueError):
+        return None
+    return round(1.0 - (i1 - i0) / max(1, t1 - t0), 4)
+
+
+def pre_run_snapshot() -> dict:
+    """Load right before a measurement (no process names: raw JSONs may be published)."""
+    try:
+        load1 = os.getloadavg()[0]
+    except OSError:
+        load1 = None
+    return {"loadavg_1m": load1, "cpu_busy_fraction_0p5s": cpu_busy_fraction(),
+            "mem_available": mem_available_bytes()}
+
+
 def run_json(cmd: list[str], env: dict | None = None, timeout: float | None = None) -> dict:
     """Run a benchmark binary that prints exactly one JSON document on stdout."""
+    pre = pre_run_snapshot()
     full_env = os.environ.copy()
     if env:
         full_env.update(env)
     proc = subprocess.run(cmd, capture_output=True, text=True, env=full_env, timeout=timeout)
     if proc.returncode != 0:
-        return {"error": f"exit {proc.returncode}", "stderr": proc.stderr[-4000:], "cmd": cmd}
+        return {"error": f"exit {proc.returncode}", "stdout": proc.stdout[-4000:], "stderr": proc.stderr[-4000:],
+                "cmd": cmd, "_pre_run": pre}
     try:
         data = json.loads(proc.stdout)
     except json.JSONDecodeError as exc:
         return {"error": f"bad json: {exc}", "stdout": proc.stdout[-4000:], "cmd": cmd}
     if proc.stderr.strip():
         data["_stderr"] = proc.stderr[-2000:]
+    data["_pre_run"] = pre
     return data
 
 
