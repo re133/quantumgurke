@@ -17,7 +17,7 @@
 * **ROCm:** 10.2.0 · HIP 7.17.0-0000000 · ttm.pages_limit 16476556 Seiten (= 62.9 GiB)
 * **CUDA:** nicht vorhanden
 * **Compiler:** c++ (GCC) 16.2.1 20261122 · cmake version 4.5.1
-* **hwloc:** hwloc-info 2.16.0 · L3-CPU-Mengen: [[0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23], [8, 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30, 31]]
+* **hwloc:** hwloc-info 2.16.0 · L3-CPU-Mengen (Quelle: hwloc-calc): [[0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23], [8, 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30, 31]]
 
 ### Speicherbandbreite (STREAM-artig, alle Threads, ohne Write-Allocate gezählt)
 
@@ -167,20 +167,20 @@ Effektive GB/s = 2 × Zustandsgröße / Zeit pro Durchlauf (Median über 5). Ver
 
 ### Abgeleitet: Budget und Zeit pro Zustandsdurchlauf
 
-*Abgeleitet* aus gemessener in-place-RMW-Bandbreite 34.5 GB/s (bester Build, Median) und MemAvailable beim Lauf. Budget nach Masterplan 2.2: min(MemAvailable, cgroup) − max(1 GiB, 15 % RAM) = 120.1 GiB − 18.9 GiB = **101.2 GiB** → dicht complex64 N_max = **33**, complex128 N_max = **32**. Zeit pro Durchlauf = 2 × Zustandsgröße / Bandbreite (untere Schranke).
+*Abgeleitet* aus der besten gemessenen in-place-RMW-Bandbreite 42.5 GB/s (Median; 2 Threads, Skalierungsreihe); mit allen Threads 35.0 GB/s, also ×1.21 länger und MemAvailable beim Lauf. Budget nach Masterplan 2.2: min(MemAvailable, cgroup) − max(1 GiB, 15 % RAM) = 120.1 GiB − 18.9 GiB = **101.2 GiB** → dicht complex64 N_max = **33**, complex128 N_max = **32**. Zeit pro Durchlauf = 2 × Zustandsgröße / Bandbreite: Ein Durchlauf wird auf dieser Maschine nicht schneller als die gemessene Bestrate.
 
 | N | complex64 | s/Durchlauf | im Budget | complex128 | s/Durchlauf | im Budget |
 |---|---|---|---|---|---|---|
-| 26 | 0.5 GiB | 0.0311 | ja | 1.0 GiB | 0.0622 | ja |
-| 27 | 1.0 GiB | 0.0622 | ja | 2.0 GiB | 0.124 | ja |
-| 28 | 2.0 GiB | 0.124 | ja | 4.0 GiB | 0.249 | ja |
-| 29 | 4.0 GiB | 0.249 | ja | 8.0 GiB | 0.497 | ja |
-| 30 | 8.0 GiB | 0.497 | ja | 16.0 GiB | 0.995 | ja |
-| 31 | 16.0 GiB | 0.995 | ja | 32.0 GiB | 1.99 | ja |
-| 32 | 32.0 GiB | 1.99 | ja | 64.0 GiB | 3.98 | ja |
-| 33 | 64.0 GiB | 3.98 | ja | 128.0 GiB | 7.96 | nein |
-| 34 | 128.0 GiB | 7.96 | nein | 256.0 GiB | 15.9 | nein |
-| 35 | 256.0 GiB | 15.9 | nein | 512.0 GiB | 31.8 | nein |
+| 26 | 0.5 GiB | 0.0253 | ja | 1.0 GiB | 0.0506 | ja |
+| 27 | 1.0 GiB | 0.0506 | ja | 2.0 GiB | 0.101 | ja |
+| 28 | 2.0 GiB | 0.101 | ja | 4.0 GiB | 0.202 | ja |
+| 29 | 4.0 GiB | 0.202 | ja | 8.0 GiB | 0.405 | ja |
+| 30 | 8.0 GiB | 0.405 | ja | 16.0 GiB | 0.809 | ja |
+| 31 | 16.0 GiB | 0.809 | ja | 32.0 GiB | 1.62 | ja |
+| 32 | 32.0 GiB | 1.62 | ja | 64.0 GiB | 3.24 | ja |
+| 33 | 64.0 GiB | 3.24 | ja | 128.0 GiB | 6.47 | nein |
+| 34 | 128.0 GiB | 6.47 | nein | 256.0 GiB | 12.9 | nein |
+| 35 | 256.0 GiB | 12.9 | nein | 512.0 GiB | 25.9 | nein |
 
 ### ROCm-Verifikation
 
@@ -294,41 +294,41 @@ Reserve 16.0 GiB, RLIMIT_MEMLOCK [8388608, 8388608]; ein Prozess pro Größe, Ab
 
 **register** – größte erfolgreiche Größe: **96.0 GiB**
 
-| GiB | ok | Pin-Zeit s | H2D letzte GiB GB/s | Meldung |
-|---|---|---|---|---|
-| 1 | ja | 0.0211 | 28.5 | no error |
-| 2 | ja | 0.0305 | 28.5 | no error |
-| 4 | ja | 0.0482 | 28.5 | no error |
-| 8 | ja | 0.0846 | 28.5 | no error |
-| 16 | ja | 0.159 | 28.5 | no error |
-| 32 | ja | 0.301 | 28.5 | no error |
-| 48 | ja | 0.447 | 28.5 | no error |
-| 56 | ja | 0.52 | 28.5 | no error |
-| 60 | ja | 0.555 | 28.5 | no error |
-| 62 | ja | 0.572 | 28.5 | no error |
-| 64 | ja | 0.593 | 28.5 | no error |
-| 72 | ja | 0.661 | 28.5 | no error |
-| 80 | ja | 0.738 | 28.5 | no error |
-| 96 | ja | 0.879 | 28.5 | no error |
+| GiB | ok | Pin-Zeit s | H2D letzte GiB GB/s | wirklich festgehalten? | Meldung |
+|---|---|---|---|---|---|
+| 1 | ja | 0.0211 | 28.5 | – | no error |
+| 2 | ja | 0.0305 | 28.5 | – | no error |
+| 4 | ja | 0.0482 | 28.5 | – | no error |
+| 8 | ja | 0.0846 | 28.5 | – | no error |
+| 16 | ja | 0.159 | 28.5 | – | no error |
+| 32 | ja | 0.301 | 28.5 | – | no error |
+| 48 | ja | 0.447 | 28.5 | – | no error |
+| 56 | ja | 0.52 | 28.5 | – | no error |
+| 60 | ja | 0.555 | 28.5 | – | no error |
+| 62 | ja | 0.572 | 28.5 | – | no error |
+| 64 | ja | 0.593 | 28.5 | – | no error |
+| 72 | ja | 0.661 | 28.5 | – | no error |
+| 80 | ja | 0.738 | 28.5 | – | no error |
+| 96 | ja | 0.879 | 28.5 | – | no error |
 
 **hostmalloc** – größte erfolgreiche Größe: **96.0 GiB**
 
-| GiB | ok | Pin-Zeit s | H2D letzte GiB GB/s | Meldung |
-|---|---|---|---|---|
-| 1 | ja | 0.132 | 28.3 | no error |
-| 2 | ja | 0.252 | 28.5 | no error |
-| 4 | ja | 0.492 | 28.5 | no error |
-| 8 | ja | 0.971 | 28.5 | no error |
-| 16 | ja | 1.94 | 28.5 | no error |
-| 32 | ja | 3.85 | 28.5 | no error |
-| 48 | ja | 5.77 | 28.5 | no error |
-| 56 | ja | 6.74 | 28.5 | no error |
-| 60 | ja | 7.22 | 28.5 | no error |
-| 62 | ja | 7.46 | 28.5 | no error |
-| 64 | ja | 7.69 | 28.5 | no error |
-| 72 | ja | 8.67 | 28.5 | no error |
-| 80 | ja | 9.61 | 28.5 | no error |
-| 96 | ja | 11.5 | 28.5 | no error |
+| GiB | ok | Pin-Zeit s | H2D letzte GiB GB/s | wirklich festgehalten? | Meldung |
+|---|---|---|---|---|---|
+| 1 | ja | 0.132 | 28.3 | – | no error |
+| 2 | ja | 0.252 | 28.5 | – | no error |
+| 4 | ja | 0.492 | 28.5 | – | no error |
+| 8 | ja | 0.971 | 28.5 | – | no error |
+| 16 | ja | 1.94 | 28.5 | – | no error |
+| 32 | ja | 3.85 | 28.5 | – | no error |
+| 48 | ja | 5.77 | 28.5 | – | no error |
+| 56 | ja | 6.74 | 28.5 | – | no error |
+| 60 | ja | 7.22 | 28.5 | – | no error |
+| 62 | ja | 7.46 | 28.5 | – | no error |
+| 64 | ja | 7.69 | 28.5 | – | no error |
+| 72 | ja | 8.67 | 28.5 | – | no error |
+| 80 | ja | 9.61 | 28.5 | – | no error |
+| 96 | ja | 11.5 | 28.5 | – | no error |
 
 ### Referenzwerkzeuge: Kreuzvalidierung (12 Qubits, Oracle Aer statevector complex128)
 
@@ -341,16 +341,16 @@ Zellen: Infidelity / max |Δψ|, global-phasen-genau verglichen. Bestanden heiß
 | Fall | Gatter | Qiskit SV | quimb | Aer MPS | Aer single | Stim (c64) | bekannte Antwort |
 |---|---|---|---|---|---|---|---|
 | clifford_random_n12_d8_seed1 | 131 | 2e-16 / 5e-17 ✔ | 1e-16 / 9e-16 ✔ | 0e+00 / 2e-14 ✔ | 0e+00 / 4e-09 ✔ | 0e+00 / 9e-02 ✔ | – |
-| hidden_shift_n12_ccz0_seed2 | 68 | 0e+00 / 3e-15 ✔ | 0e+00 / 7e-15 ✔ | 0e+00 / 3e-15 ✔ | 0e+00 / 1e-07 ✔ | 0e+00 / 1e-15 ✔ | ✔ Stim 64/64 |
-| hidden_shift_n12_ccz3_seed3 | 72 | 0e+00 / 3e-15 ✔ | 0e+00 / 7e-15 ✔ | 0e+00 / 9e-12 ✔ | 0e+00 / 1e-07 ✔ | – | ✔ |
+| hidden_shift_n12_ccz0_seed2 | 68 | 0e+00 / 3e-15 ✔ | 0e+00 / 7e-15 ✔ | 0e+00 / 3e-15 ✔ | 0e+00 / 1e-07 ✔ | 0e+00 / 1e-15 ✔ | ✔ p = 1 − 2e-16, Stim 64/64 |
+| hidden_shift_n12_ccz3_seed3 | 72 | 0e+00 / 3e-15 ✔ | 0e+00 / 7e-15 ✔ | 0e+00 / 9e-12 ✔ | 0e+00 / 1e-07 ✔ | – | ✔ p = 1 − 2e-16 |
 | qaoa_1d_n12_p2_seed4 | 60 | 0e+00 / 6e-17 ✔ | 0e+00 / 9e-16 ✔ | 0e+00 / 7e-12 ✔ | 7e-14 / 2e-08 ✔ | – | – |
 | qaoa_2d_r3_c4_p2_seed5 | 70 | 0e+00 / 8e-17 ✔ | 2e-16 / 1e-15 ✔ | 8e-16 / 1e-11 ✔ | 9e-14 / 2e-08 ✔ | – | – |
 | kicked_ising_1d_n12_steps5_th0.3 | 115 | 0e+00 / 9e-16 ✔ | 0e+00 / 4e-14 ✔ | 5e-15 / 5e-09 ✔ | 5e-14 / 1e-06 ✔ | – | – |
 | qft_product_n12_seed6 | 108 | 0e+00 / 1e-16 ✔ | 0e+00 / 2e-15 ✔ | 4e-16 / 2e-09 ✔ | 7e-14 / 4e-08 ✔ | – | – |
 | random_brickwork_n12_d8_seed7 | 140 | 0e+00 / 9e-17 ✔ | 1e-16 / 7e-16 ✔ | 0e+00 / 1e-11 ✔ | 2e-13 / 3e-08 ✔ | – | – |
-| clifford_random_mirror_n12_d8_seed1 | 262 | 0e+00 / 2e-15 ✔ | 0e+00 / 4e-14 ✔ | 0e+00 / 6e-15 ✔ | 0e+00 / 1e-07 ✔ | 0e+00 / 1e-15 ✔ | ✔ Stim 64/64 |
-| qft_product_mirror_n12_seed6 | 216 | 0e+00 / 3e-15 ✔ | 0e+00 / 5e-14 ✔ | 0e+00 / 3e-10 ✔ | 2e-13 / 1e-06 ✔ | – | ✔ |
-| random_brickwork_mirror_n12_d8_seed7 | 280 | 0e+00 / 3e-16 ✔ | 0e+00 / 2e-14 ✔ | 0e+00 / 3e-11 ✔ | 3e-13 / 2e-07 ✔ | – | ✔ |
+| clifford_random_mirror_n12_d8_seed1 | 262 | 0e+00 / 2e-15 ✔ | 0e+00 / 4e-14 ✔ | 0e+00 / 6e-15 ✔ | 0e+00 / 1e-07 ✔ | 0e+00 / 1e-15 ✔ | ✔ p = 1 − 2e-16, Stim 64/64 |
+| qft_product_mirror_n12_seed6 | 216 | 0e+00 / 3e-15 ✔ | 0e+00 / 5e-14 ✔ | 0e+00 / 3e-10 ✔ | 2e-13 / 1e-06 ✔ | – | ✔ p = 1 − 2e-16 |
+| random_brickwork_mirror_n12_d8_seed7 | 280 | 0e+00 / 3e-16 ✔ | 0e+00 / 2e-14 ✔ | 0e+00 / 3e-11 ✔ | 3e-13 / 2e-07 ✔ | – | ✔ p = 1 − 0e+00 |
 
 **pauli-prop ohne Trunkierung vs. Statevector:** kicked_ising_1d_n12_steps5_th0.3 [('Z', [6])]: |Δ| = 4.6e-15 (16796 Terme); qaoa_1d_n12_p2_seed4 [('ZZ', [5, 6])]: |Δ| = 1.7e-17 (43 Terme)
 **Aer extended_stabilizer** hidden_shift_n8_ccz2_seed11: 5/5 Shots = bekannte Antwort, 12.0 s

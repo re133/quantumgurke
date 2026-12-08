@@ -156,3 +156,20 @@ aarch64-Wheel gibt. Der Router weicht ohne Stim für Clifford-Schaltkreise auf E
 Hinweis ab. Alternativ selbst aarch64-Wheels von Stim bauen und hosten, was mehr Aufwand ist.
 **Phase 0:** Die Kreuzvalidierung überspringt fehlende optionale Werkzeuge (quimb, Stim, PyZX, pauli-prop)
 sichtbar (`skipped_tools`), statt abzubrechen. Der Pi-Lauf versucht den Stim-Build aus dem Quellcode.
+
+## D-014 · Korrekturen zu D-012 und D-013 (2026-12-08)
+* **D-012 Nr. 3:** "Registerdruck" als Ursache für den Einbruch des naiven dichten GPU-Kernels bei k ≥ 4 ist
+  eine **Hypothese**, nicht gemessen. Auch passt k = 5 (140 GB/s) nicht dazu, dass es schneller ist als k = 4
+  (100–111 GB/s). In Phase 3 mit Profiler (Register-/Scratch-Nutzung) klären.
+* **D-012 Nr. 5:** "Staging-Puffer sind nicht nötig" war zu stark. Gemessen ist: `hipHostRegister` und
+  `hipHostMalloc` gelingen bis 96 GiB, und DMA aus der letzten GiB läuft mit voller PCIe-Rate. **Nicht belegt**
+  ist, dass die Seiten festgehalten werden. Während der Registrierung bleiben `VmPin` = 0 und `Unevictable`
+  unverändert (`gpu_pin` → `while_pinned_kb`), bei beiden Modi. Vermutlich nutzt ROCm für userptr
+  MMU-Notifier (HMM) statt klassischem Pinning, und `hipHostMalloc` liegt als Treiber-Speicher (TTM) außerhalb
+  dieser Zähler. Folge für Phase 6: Verhalten unter Speicherdruck messen. Der Monster hat 125 GiB Swap, und
+  Masterplan 2.4/3.8 verbietet Swap für den Zustand. Bis dahin bleibt der Staging-Fallback des Plans im Plan.
+* **D-013:** Die Windows-Wheels sind belegt (`win_amd64` für cp310–cp314, dazu macOS x86-64). Es fehlt nur
+  Linux aarch64.
+* **Kreuzvalidierung, bekannte Antworten:** Der Test prüft jetzt neben argmax auch P(erwarteter Bitstring)
+  ≥ 1 − 1e-10 (Spiegel: Rückkehrwahrscheinlichkeit 1), und ein roter Gesamtstatus beendet das Skript mit
+  Fehlercode (Masterplan 9.3).

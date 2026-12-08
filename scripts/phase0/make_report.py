@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 from pathlib import Path
 
 import common as C
@@ -102,7 +103,9 @@ def sec_system(suites) -> str:
     ]
     if "topology" in suites:
         t = suites["topology"][1]["results"]
-        lines.append(f"* **hwloc:** {t.get('hwloc_version', '–')} · L3-CPU-Mengen: {t['l3_cpu_sets_hwloc']}")
+        sets = t.get("l3_cpu_sets", t.get("l3_cpu_sets_hwloc"))
+        lines.append(f"* **hwloc:** {t.get('hwloc_version', '–')} · L3-CPU-Mengen (Quelle: "
+                     f"{t.get('l3_source', 'hwloc-calc')}): {sets}")
     return "\n".join(lines)
 
 
@@ -206,9 +209,23 @@ def sec_derived(suites) -> str:
         return ""
     e = suites["cpu_membw"][1]["env"]
     runs = suites["cpu_membw"][1]["results"]["runs"]
-    rmw = max((r["kernels"]["rmw"]["gbps_median"] for r in runs if "kernels" in r), default=None)
-    if not rmw:
+    cands = [(r["kernels"]["rmw"]["gbps_median"], f"{r.get('threads')} Threads, Build {r['build']}")
+             for r in runs if "kernels" in r]
+    if "cpu_placement" in suites:
+        pl = suites["cpu_placement"][1]["results"]
+        for p in pl["placements"]:
+            k = p["mem_bw"].get("kernels", {})
+            if "rmw" in k:
+                cands.append((k["rmw"]["gbps_median"], f"{p['mem_bw'].get('threads')} Threads, {p['name']}"))
+        for p in pl["scaling"]:
+            k = p["mem_bw"].get("kernels", {})
+            if "rmw" in k:
+                cands.append((k["rmw"]["gbps_median"], f"{p['threads']} Threads, Skalierungsreihe"))
+    if not cands:
         return ""
+    rmw, rmw_src = max(cands)
+    rmw_all = max(c for c, src in cands if src.startswith(f"{os.cpu_count()} Threads")) if any(
+        src.startswith(f"{os.cpu_count()} Threads") for _, src in cands) else None
     total = e["memory"]["MemTotal"]
     avail = e["memory"]["MemAvailable"]
     cg = e.get("cgroup_memory_max")
@@ -225,10 +242,13 @@ def sec_derived(suites) -> str:
     return "\n".join([
         "### Abgeleitet: Budget und Zeit pro Zustandsdurchlauf",
         "",
-        f"*Abgeleitet* aus gemessener in-place-RMW-Bandbreite {rmw:.1f} GB/s (bester Build, Median) und "
+        f"*Abgeleitet* aus der besten gemessenen in-place-RMW-Bandbreite {rmw:.1f} GB/s (Median; {rmw_src})"
+        + (f"; mit allen Threads {rmw_all:.1f} GB/s, also ×{rmw / rmw_all:.2f} länger" if rmw_all else "")
+        + " und "
         f"MemAvailable beim Lauf. Budget nach Masterplan 2.2: min(MemAvailable, cgroup) − max(1 GiB, 15 % RAM) = "
         f"{gib(limit)} − {gib(reserve)} = **{gib(budget)}** → dicht complex64 N_max = **{n32}**, complex128 "
-        f"N_max = **{n64}**. Zeit pro Durchlauf = 2 × Zustandsgröße / Bandbreite (untere Schranke).",
+        f"N_max = **{n64}**. Zeit pro Durchlauf = 2 × Zustandsgröße / Bandbreite: Ein Durchlauf wird auf dieser "
+        "Maschine nicht schneller als die gemessene Bestrate.",
         "",
         table(["N", "complex64", "s/Durchlauf", "im Budget", "complex128", "s/Durchlauf", "im Budget"], rows),
     ])
@@ -335,13 +355,17 @@ def sec_pin(suites) -> str:
         rows = []
         for s in series:
             if s.get("skipped"):
-                rows.append([s["gib"], "übersprungen", "–", "–", s["reason"]])
+                rows.append([s["gib"], "übersprungen", "–", "–", "–", s["reason"]])
             else:
+                held = s.get("while_pinned_kb")
+                before = s.get("before_kb", {})
+                held_txt = "–" if not held else (f"VmPin {held['VmPin']} kB, Unevictable "
+                                                 f"{held['Unevictable'] - before.get('Unevictable', 0):+d} kB")
                 rows.append([s.get("gib"), "ja" if s.get("ok") else "NEIN", s.get("pin_s"),
-                             s.get("tail_slice_h2d_gbps_best"), s.get("hip_error", s.get("error"))])
+                             s.get("tail_slice_h2d_gbps_best"), held_txt, s.get("hip_error", s.get("error"))])
         ok = [s["gib"] for s in series if s.get("ok")]
         out += ["", f"**{mode}** – größte erfolgreiche Größe: **{max(ok) if ok else '–'} GiB**", "",
-                table(["GiB", "ok", "Pin-Zeit s", "H2D letzte GiB GB/s", "Meldung"], rows)]
+                table(["GiB", "ok", "Pin-Zeit s", "H2D letzte GiB GB/s", "wirklich festgehalten?", "Meldung"], rows)]
     return "\n".join(out)
 
 
@@ -363,8 +387,9 @@ def sec_refs(suites) -> str:
                 row.append("–" if x is None else f"{x['infidelity']:.0e} / {x['max_abs_diff']:.0e} "
                                                  f"{'✔' if x['pass'] else '✘'}")
             ka = c.get("known_answer")
-            row.append("–" if not ka else ("✔" if ka["aer_argmax"] == ka["expected"] else "✘") +
-                       (f" Stim {ka['stim_hits']}/{ka['stim_shots']}" if "stim_hits" in ka else ""))
+            ok = ka.get("pass", ka["aer_argmax"] == ka["expected"]) if ka else None
+            row.append("–" if not ka else ("✔" if ok else "✘") + f" p = 1 − {max(0.0, 1 - ka['aer_prob']):.0e}" +
+                       (f", Stim {ka['stim_hits']}/{ka['stim_shots']}" if "stim_hits" in ka else ""))
             rows.append(row)
         out.append("Zellen: Infidelity / max |Δψ|, global-phasen-genau verglichen. Bestanden heißt: Infidelity ≤ "
                    f"{r['tolerances']['double_infidelity']:.0e} und max |Δψ| ≤ {r['tolerances']['double_max_abs_diff']:.0e} "

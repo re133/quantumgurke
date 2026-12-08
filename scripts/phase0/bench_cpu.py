@@ -102,7 +102,8 @@ def scaling_orders() -> list[int]:
 
 
 def suite_topology(machine: str) -> None:
-    res = {"l3_cpu_sets_hwloc": C.l3_cpu_sets(), "cores": C.physical_core_first_threads()}
+    res = {"l3_cpu_sets": C.l3_cpu_sets(), "l3_source": C.L3_SOURCE["source"],
+           "cores": C.physical_core_first_threads()}
     if shutil.which("lstopo-no-graphics"):
         out = subprocess.run(["lstopo-no-graphics", "--no-io", "-p"], capture_output=True, text=True)
         res["lstopo"] = out.stdout.splitlines()

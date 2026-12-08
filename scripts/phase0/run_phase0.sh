@@ -27,10 +27,16 @@ if ! "$PY" -c "import numpy, scipy" 2>/dev/null; then
   else
     "$PY" -m pip install -q -r scripts/phase0/requirements-lock.txt || true
   fi
-  # Fall back to one package at a time: a missing wheel on one platform must not block the rest.
+  # Fall back to one package at a time: a missing wheel on one platform must not block the rest
+  # (e.g. Stim has no Linux aarch64 wheel and is built from source there, DECISIONS D-013).
+  # A uv-created venv has no pip, so use uv when it exists.
   for pkg in numpy scipy psutil threadpoolctl stim qiskit qiskit-aer quimb cotengra pyzx pauli-prop; do
-    "$PY" -c "import importlib.metadata as m; m.version('$pkg')" 2>/dev/null ||
-      { "$PY" -m pip install -q "$pkg" || echo "WARN: $pkg not installable on this platform"; }
+    "$PY" -c "import importlib.metadata as m; m.version('$pkg')" 2>/dev/null && continue
+    if command -v uv >/dev/null; then
+      uv pip install -q --python "$PY" "$pkg" || echo "WARN: $pkg not installable on this platform"
+    else
+      "$PY" -m pip install -q "$pkg" || echo "WARN: $pkg not installable on this platform"
+    fi
   done
 fi
 

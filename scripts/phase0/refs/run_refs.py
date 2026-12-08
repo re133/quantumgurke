@@ -35,6 +35,7 @@ TOL = {  # pass criteria for the cross-check (documented in DECISIONS.md D-004)
     # Aer MPS (default internal SVD): measured max |dpsi| 4.9e-9 at infidelity 5e-15 (D-008)
     "aer_mps_max_abs_diff": 1e-7,
     "expectation_abs_diff": 1e-10,
+    "known_answer_prob": 1e-10,  # P(expected bitstring) >= 1 - this (mirror: return probability 1)
 }
 
 
@@ -270,11 +271,18 @@ def crosscheck(machine: str) -> None:
     flat += [p["pass"] for p in pp] + [res["extended_stabilizer_known_answer"]["pass"], res["conventions"]["pass"]]
     if "pyzx" in res:
         flat.append(res["pyzx"]["pass"])
-    flat += [r["known_answer"]["aer_argmax"] == r["known_answer"]["expected"] for r in res["cases"]
-             if "known_answer" in r]
+    for r in res["cases"]:
+        ka = r.get("known_answer")
+        if ka:
+            ka["pass"] = (ka["aer_argmax"] == ka["expected"] and ka["aer_prob"] >= 1 - TOL["known_answer_prob"]
+                          and ka.get("stim_hits", 0) == ka.get("stim_shots", 0))
+            flat.append(ka["pass"])
     res["all_pass"] = all(flat)
     res["versions"] = tool_versions()
     print("refs_crosscheck all_pass =", res["all_pass"], "->", C.write_raw("refs_crosscheck", res, machine))
+    if not res["all_pass"]:
+        # Masterplan 9.3: a red check means stop and report, so the driver script must not continue
+        raise SystemExit("refs_crosscheck FAILED - see the raw JSON")
 
 
 def tool_versions() -> dict:

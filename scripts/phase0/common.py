@@ -244,8 +244,12 @@ def run_json(cmd: list[str], env: dict | None = None, timeout: float | None = No
     return data
 
 
+L3_SOURCE = {"source": None}
+
+
 def l3_cpu_sets() -> list[list[int]]:
-    """CPU sets per L3 domain. Prefers hwloc (as the plan requires), falls back to sysfs."""
+    """CPU sets per L3 domain. Prefers hwloc (as the plan requires), falls back to sysfs.
+    The source actually used is left in L3_SOURCE["source"] and recorded by the topology suite."""
     sets: list[list[int]] = []
     if shutil.which("hwloc-calc"):
         n = _run(["hwloc-calc", "--number-of", "L3Cache", "all"])
@@ -255,6 +259,7 @@ def l3_cpu_sets() -> list[list[int]]:
                 if pus:
                     sets.append(sorted(int(x) for x in pus.split(",")))
     if sets:
+        L3_SOURCE["source"] = "hwloc-calc"
         return sets
     seen = []
     for cpu_dir in sorted(Path("/sys/devices/system/cpu").glob("cpu[0-9]*")):
@@ -272,7 +277,11 @@ def l3_cpu_sets() -> list[list[int]]:
             else:
                 cpus.append(int(part))
         sets.append(sorted(cpus))
-    return sets or [list(range(os.cpu_count() or 1))]
+    if sets:
+        L3_SOURCE["source"] = "sysfs"
+        return sets
+    L3_SOURCE["source"] = "fallback: all CPUs as one domain (no L3 information)"
+    return [list(range(os.cpu_count() or 1))]
 
 
 def physical_core_first_threads() -> dict[int, list[int]]:
