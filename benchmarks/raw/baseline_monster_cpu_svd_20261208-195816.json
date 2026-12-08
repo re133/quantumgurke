@@ -1,0 +1,689 @@
+{
+ "suite": "cpu_svd",
+ "machine": "monster",
+ "env": {
+  "timestamp_utc": "2026-12-08T18:58:16+00:00",
+  "git": {
+   "commit": "bfc046a27319b198be6e16906d3211711eff25f1",
+   "dirty": false,
+   "dirty_files": []
+  },
+  "platform": {
+   "system": "Linux",
+   "kernel": "7.3.8-1-cachyos",
+   "kernel_build": "#1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000",
+   "machine": "x86_64",
+   "os_release": [
+    "NAME=\"CachyOS Linux\"",
+    "PRETTY_NAME=\"CachyOS\""
+   ],
+   "python": "3.14.10"
+  },
+  "cpu": {
+   "model": "AMD Ryzen 9 5900XT 16-Core Processor",
+   "machine": "x86_64",
+   "logical_cpus": 32,
+   "simd_flags": [
+    "sse4_2",
+    "avx",
+    "avx2",
+    "fma"
+   ],
+   "l3_domains": [
+    {
+     "cpus": "0-7,16-23",
+     "size": "32768K"
+    },
+    {
+     "cpus": "8-15,24-31",
+     "size": "32768K"
+    }
+   ],
+   "governor": "performance",
+   "scaling_driver": "amd-pstate-epp",
+   "boost": "1",
+   "amd_pstate_status": "active"
+  },
+  "memory": {
+   "MemTotal": 134975950848,
+   "MemAvailable": 129118576640,
+   "MemFree": 117779533824,
+   "SwapTotal": 134975844352,
+   "SwapFree": 134971355136,
+   "HugePages_Total": 0,
+   "Hugepagesize": 2097152,
+   "AnonHugePages": 811597824
+  },
+  "cgroup_memory_max": "max",
+  "rlimit_memlock": [
+   8388608,
+   8388608
+  ],
+  "thp_enabled": "[always] madvise never",
+  "thp_defrag": "always defer [defer+madvise] madvise never",
+  "loadavg": [
+   2.71728515625,
+   5.75927734375,
+   10.1943359375
+  ],
+  "board": {
+   "vendor": "Micro-Star International Co., Ltd.",
+   "name": "MAG B550 TOMAHAWK (MS-7C91)",
+   "bios_version": "A.J0",
+   "bios_date": "09/05/2025",
+   "device_tree_model": null
+  },
+  "bios_settings": {
+   "pbo_curve_optimizer": "not recorded, user to supply",
+   "ram_timings": "not recorded, user to supply",
+   "ram_speed": "not recorded, user to supply"
+  },
+  "rocm": {
+   "rocm_version": "10.2.0",
+   "hip_version": "7.17.0-0000000",
+   "ttm_pages_limit": "16476556",
+   "amdgpu_no_system_mem_limit": "N"
+  },
+  "cuda": null,
+  "compiler": {
+   "cxx": "c++ (GCC) 16.2.1 20261122",
+   "cmake": "cmake version 4.5.1"
+  }
+ },
+ "results": {
+  "build_info": {
+   "cxx_compiler": "GNU 16.2.1",
+   "system_processor": "x86_64",
+   "variant_flags": {
+    "base": "-O3 -march=x86-64-v2 -fopenmp",
+    "v3": "-O3 -march=x86-64-v3 -fopenmp",
+    "native": "-O3 -march=native -fopenmp",
+    "_": ""
+   },
+   "lapack_found": "TRUE",
+   "lapack_libraries": "/opt/intel/oneapi/mkl/latest/lib/libmkl_intel_lp64.so;/opt/intel/oneapi/mkl/latest/lib/libmkl_gnu_thread.so;/opt/intel/oneapi/mkl/latest/lib/libmkl_core.so;/usr/lib/libgomp.so;-lm;-ldl;-lm;-ldl",
+   "system_lapack": "/usr/lib/liblapack.so",
+   "system_blas": "/usr/lib/libblas.so",
+   "hip_built": "ON",
+   "hip_compiler": "/opt/rocm/lib/llvm/bin/clang++",
+   "hip_compiler_version": "24.0.0",
+   "hip_architectures": "gfx1201",
+   "hip_flags": "-O3 "
+  },
+  "findlapack": {
+   "tool": "svd_lapack",
+   "reps": 3,
+   "results": [
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 128,
+     "median_s": 0.002088,
+     "best_s": 0.002087,
+     "rel_reconstruction_err": 1.494e-06,
+     "s_max": 31.22161,
+     "s_min": 0.08216748
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 128,
+     "median_s": 0.003374,
+     "best_s": 0.003161,
+     "rel_reconstruction_err": 2.373e-15,
+     "s_max": 31.22162,
+     "s_min": 0.08216821
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 128,
+     "median_s": 0.00275,
+     "best_s": 0.00275,
+     "rel_reconstruction_err": 1.795e-06,
+     "s_max": 31.22162,
+     "s_min": 0.08216769
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 128,
+     "median_s": 0.004151,
+     "best_s": 0.004118,
+     "rel_reconstruction_err": 3.868e-15,
+     "s_max": 31.22162,
+     "s_min": 0.08216821
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 256,
+     "median_s": 0.006784,
+     "best_s": 0.006777,
+     "rel_reconstruction_err": 1.38e-06,
+     "s_max": 44.43814,
+     "s_min": 0.01808594
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 256,
+     "median_s": 0.012084,
+     "best_s": 0.011996,
+     "rel_reconstruction_err": 2.663e-15,
+     "s_max": 44.43815,
+     "s_min": 0.01808583
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 256,
+     "median_s": 0.010402,
+     "best_s": 0.010348,
+     "rel_reconstruction_err": 2.685e-06,
+     "s_max": 44.43813,
+     "s_min": 0.01808595
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 256,
+     "median_s": 0.017719,
+     "best_s": 0.01767,
+     "rel_reconstruction_err": 5.178e-15,
+     "s_max": 44.43815,
+     "s_min": 0.01808583
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 512,
+     "median_s": 0.030985,
+     "best_s": 0.0307,
+     "rel_reconstruction_err": 1.709e-06,
+     "s_max": 62.92933,
+     "s_min": 0.04696481
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 512,
+     "median_s": 0.052472,
+     "best_s": 0.051576,
+     "rel_reconstruction_err": 3.265e-15,
+     "s_max": 62.92931,
+     "s_min": 0.04696462
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 512,
+     "median_s": 0.053919,
+     "best_s": 0.053794,
+     "rel_reconstruction_err": 3.718e-06,
+     "s_max": 62.9292,
+     "s_min": 0.04696475
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 512,
+     "median_s": 0.088649,
+     "best_s": 0.088605,
+     "rel_reconstruction_err": 7.467e-15,
+     "s_max": 62.92931,
+     "s_min": 0.04696462
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 1024,
+     "median_s": 0.172333,
+     "best_s": 0.169125,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 90.04024,
+     "s_min": 0.03641914
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 1024,
+     "median_s": 0.310141,
+     "best_s": 0.289419,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 90.04025,
+     "s_min": 0.03641908
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 1024,
+     "median_s": 0.267952,
+     "best_s": 0.26769,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 90.04025,
+     "s_min": 0.03641926
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 1024,
+     "median_s": 0.542297,
+     "best_s": 0.514034,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 90.04025,
+     "s_min": 0.03641908
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 2048,
+     "median_s": 0.920212,
+     "best_s": 0.916511,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 127.3939,
+     "s_min": 0.02997461
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 2048,
+     "median_s": 1.913228,
+     "best_s": 1.843489,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 127.394,
+     "s_min": 0.02997537
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 2048,
+     "median_s": 1.613267,
+     "best_s": 1.593814,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 127.3933,
+     "s_min": 0.02997456
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 2048,
+     "median_s": 3.494727,
+     "best_s": 3.427269,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 127.394,
+     "s_min": 0.02997537
+    }
+   ],
+   "_pre_run": {
+    "loadavg_1m": 12.7333984375,
+    "cpu_busy_fraction_0p5s": 0.0382,
+    "mem_available": 128348811264
+   },
+   "library": "/opt/intel/oneapi/mkl/latest/lib/libmkl_intel_lp64.so;/opt/intel/oneapi/mkl/latest/lib/libmkl_gnu_thread.so;/opt/intel/oneapi/mkl/latest/lib/libmkl_core.so;/usr/lib/libgomp.so;-lm;-ldl;-lm;-ldl"
+  },
+  "system": {
+   "tool": "svd_lapack",
+   "reps": 1,
+   "results": [
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 128,
+     "median_s": 0.008776,
+     "best_s": 0.008776,
+     "rel_reconstruction_err": 1.19e-06,
+     "s_max": 31.22161,
+     "s_min": 0.08216819
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 128,
+     "median_s": 0.007144,
+     "best_s": 0.007144,
+     "rel_reconstruction_err": 2.413e-15,
+     "s_max": 31.22162,
+     "s_min": 0.08216821
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 128,
+     "median_s": 0.014347,
+     "best_s": 0.014347,
+     "rel_reconstruction_err": 1.745e-06,
+     "s_max": 31.22162,
+     "s_min": 0.08216812
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 128,
+     "median_s": 0.012131,
+     "best_s": 0.012131,
+     "rel_reconstruction_err": 4.008e-15,
+     "s_max": 31.22162,
+     "s_min": 0.08216821
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 256,
+     "median_s": 0.065691,
+     "best_s": 0.065691,
+     "rel_reconstruction_err": 1.656e-06,
+     "s_max": 44.43814,
+     "s_min": 0.01808624
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 256,
+     "median_s": 0.055337,
+     "best_s": 0.055337,
+     "rel_reconstruction_err": 3.245e-15,
+     "s_max": 44.43815,
+     "s_min": 0.01808583
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 256,
+     "median_s": 0.115648,
+     "best_s": 0.115648,
+     "rel_reconstruction_err": 2.851e-06,
+     "s_max": 44.43814,
+     "s_min": 0.01808625
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 256,
+     "median_s": 0.126216,
+     "best_s": 0.126216,
+     "rel_reconstruction_err": 5.581e-15,
+     "s_max": 44.43815,
+     "s_min": 0.01808583
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 512,
+     "median_s": 0.491968,
+     "best_s": 0.491968,
+     "rel_reconstruction_err": 2.123e-06,
+     "s_max": 62.92933,
+     "s_min": 0.04696139
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 512,
+     "median_s": 0.397625,
+     "best_s": 0.397625,
+     "rel_reconstruction_err": 4.181e-15,
+     "s_max": 62.92931,
+     "s_min": 0.04696462
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 512,
+     "median_s": 0.969074,
+     "best_s": 0.969074,
+     "rel_reconstruction_err": 3.95e-06,
+     "s_max": 62.92921,
+     "s_min": 0.04696158
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 512,
+     "median_s": 0.967645,
+     "best_s": 0.967645,
+     "rel_reconstruction_err": 7.691e-15,
+     "s_max": 62.92931,
+     "s_min": 0.04696462
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 1024,
+     "median_s": 3.76794,
+     "best_s": 3.76794,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 90.04023,
+     "s_min": 0.03642362
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 1024,
+     "median_s": 2.987867,
+     "best_s": 2.987867,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 90.04025,
+     "s_min": 0.03641908
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 1024,
+     "median_s": 7.593909,
+     "best_s": 7.593909,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 90.04027,
+     "s_min": 0.0364236
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 1024,
+     "median_s": 8.865336,
+     "best_s": 8.865336,
+     "rel_reconstruction_err": -1.0,
+     "s_max": 90.04025,
+     "s_min": 0.03641908
+    }
+   ],
+   "_pre_run": {
+    "loadavg_1m": 13.18994140625,
+    "cpu_busy_fraction_0p5s": 0.0019,
+    "mem_available": 128743440384
+   },
+   "library": {
+    "lapack": "/usr/lib/liblapack.so",
+    "blas": "/usr/lib/libblas.so"
+   }
+  },
+  "scipy": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "threadpools": [
+    {
+     "user_api": "blas",
+     "internal_api": "openblas",
+     "num_threads": 32,
+     "prefix": "libscipy_openblas",
+     "filepath": "/home/leon/Projekte/QuantumGurke/.venv/lib/python3.14/site-packages/scipy.libs/libscipy_openblas-5f890258.so",
+     "version": "0.3.31.dev",
+     "threading_layer": "pthreads",
+     "architecture": "Haswell"
+    },
+    {
+     "user_api": "blas",
+     "internal_api": "openblas",
+     "num_threads": 32,
+     "prefix": "libscipy_openblas",
+     "filepath": "/home/leon/Projekte/QuantumGurke/.venv/lib/python3.14/site-packages/numpy.libs/libscipy_openblas64_-4b78795a.so",
+     "version": "0.3.34.237.2",
+     "threading_layer": "pthreads",
+     "architecture": "Haswell"
+    }
+   ],
+   "results": [
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 128,
+     "median_s": 0.0034399520000079065,
+     "best_s": 0.0034053620001941454,
+     "rel_reconstruction_err": 1.133904902417271e-06
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 128,
+     "median_s": 0.012489038000239816,
+     "best_s": 0.012454158999844367,
+     "rel_reconstruction_err": 1.721805460874748e-06
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 128,
+     "median_s": 0.00639374799993675,
+     "best_s": 0.006136749999768654,
+     "rel_reconstruction_err": 3.286409277011222e-15
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 128,
+     "median_s": 0.019456861999969988,
+     "best_s": 0.01931241299962494,
+     "rel_reconstruction_err": 4.101958581437056e-15
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 256,
+     "median_s": 0.01391339700012395,
+     "best_s": 0.013903027000196744,
+     "rel_reconstruction_err": 1.3370294027481577e-06
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 256,
+     "median_s": 0.0880329649999112,
+     "best_s": 0.08801152499972886,
+     "rel_reconstruction_err": 2.709892896746169e-06
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 256,
+     "median_s": 0.024008684999898833,
+     "best_s": 0.020944230000168318,
+     "rel_reconstruction_err": 2.5495188066294627e-15
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 256,
+     "median_s": 0.13296961100013505,
+     "best_s": 0.12097533800033489,
+     "rel_reconstruction_err": 5.648935132429704e-15
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 512,
+     "median_s": 0.06867145199976221,
+     "best_s": 0.06795343799967668,
+     "rel_reconstruction_err": 1.542490508654737e-06
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 512,
+     "median_s": 0.5499816149999788,
+     "best_s": 0.5247911219998969,
+     "rel_reconstruction_err": 3.6035569337400375e-06
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 512,
+     "median_s": 0.09152530700021089,
+     "best_s": 0.08716743299964946,
+     "rel_reconstruction_err": 3.0365689340537493e-15
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 512,
+     "median_s": 0.6915157420003197,
+     "best_s": 0.6791819039999609,
+     "rel_reconstruction_err": 7.296003458467432e-15
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 1024,
+     "median_s": 0.4023743799998556,
+     "best_s": 0.39081290299964166,
+     "rel_reconstruction_err": 1.9074591364187654e-06
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 1024,
+     "median_s": 3.8659376059999886,
+     "best_s": 3.8469311879998713,
+     "rel_reconstruction_err": 5.68505402043229e-06
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 1024,
+     "median_s": 0.376305106000018,
+     "best_s": 0.3754765019998558,
+     "rel_reconstruction_err": 3.801019336832211e-15
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 1024,
+     "median_s": 6.100920065000082,
+     "best_s": 6.100128515000051,
+     "rel_reconstruction_err": 1.0362478263589085e-14
+    },
+    {
+     "type": "c64",
+     "routine": "gesdd",
+     "n": 2048,
+     "median_s": 1.2833698970002843,
+     "best_s": 1.279960786999709,
+     "rel_reconstruction_err": 2.3960114958754275e-06
+    },
+    {
+     "type": "c64",
+     "routine": "gesvd",
+     "n": 2048,
+     "median_s": 43.627888144999815,
+     "best_s": 43.23556001899988,
+     "rel_reconstruction_err": 8.032760888454504e-06
+    },
+    {
+     "type": "c128",
+     "routine": "gesdd",
+     "n": 2048,
+     "median_s": 3.347765253000034,
+     "best_s": 2.96348002600007,
+     "rel_reconstruction_err": 4.502727275950211e-15
+    },
+    {
+     "type": "c128",
+     "routine": "gesvd",
+     "n": 2048,
+     "median_s": 78.72107554799959,
+     "best_s": 78.42069390699999,
+     "rel_reconstruction_err": 1.3874333954828191e-14
+    }
+   ]
+  }
+ }
+}

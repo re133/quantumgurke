@@ -55,6 +55,7 @@ def hidden_shift(m: int, n_ccz: int, seed: int) -> Case:
 
     f(x, y) = x.y XOR g(y), x = qubits 0..m-1, y = qubits m..2m-1; g = XOR of n_ccz random
     cubic monomials (CCZ, non-Clifford) or, for n_ccz = 0, of m//2 random quadratic ones (CZ).
+    g appears in both oracles, so the circuit has 2*n_ccz CCZ = 14*n_ccz T gates.
     Dual: f~(x, y) = x.y XOR g(x).  Circuit H O_{f(.+s)} H O_{f~} H |0> = |s>.
     """
     rng = np.random.default_rng(seed)
@@ -89,8 +90,9 @@ def hidden_shift(m: int, n_ccz: int, seed: int) -> Case:
     qc.h(range(n))
     oracle(qc, 0)  # dual: g on x
     qc.h(range(n))
+    # two oracles with n_ccz CCZ each, 7 T per CCZ
     return Case("hidden_shift", {"n": n, "ccz": n_ccz, "seed": seed}, qc, clifford=(n_ccz == 0),
-                known_bitstring=s, extras={"t_count": 7 * n_ccz})
+                known_bitstring=s, extras={"t_count": 14 * n_ccz})
 
 
 def _qaoa(n: int, edges: list[tuple[int, int]], p: int, seed: int) -> QuantumCircuit:

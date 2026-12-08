@@ -32,6 +32,8 @@ TOL = {  # pass criteria for the cross-check (documented in DECISIONS.md D-004)
     "double_infidelity": 1e-12,
     "double_max_abs_diff": 1e-10,
     "single_infidelity": 1e-6,
+    # Aer MPS (default internal SVD): measured max |dpsi| 4.9e-9 at infidelity 5e-15 (D-008)
+    "aer_mps_max_abs_diff": 1e-7,
     "expectation_abs_diff": 1e-10,
 }
 
@@ -183,7 +185,8 @@ def crosscheck(machine: str) -> None:
         for name, c in chk.items():
             single = name in ("aer_statevector_single", "stim_state_vector_c64")
             lim = TOL["single_infidelity"] if single else TOL["double_infidelity"]
-            c["pass"] = c["infidelity"] <= lim and (single or c["max_abs_diff"] <= TOL["double_max_abs_diff"])
+            diff_lim = TOL["aer_mps_max_abs_diff"] if name == "aer_mps" else TOL["double_max_abs_diff"]
+            c["pass"] = c["infidelity"] <= lim and (single or c["max_abs_diff"] <= diff_lim)
         res["cases"].append(rec)
         print(f"  {case.name}: " + ", ".join(f"{k}={'ok' if v['pass'] else 'FAIL'}" for k, v in chk.items()))
 
@@ -204,15 +207,17 @@ def crosscheck(machine: str) -> None:
 
     # Extended stabilizer: known-answer sampling on a small non-Clifford hidden shift
     hs = G.hidden_shift(4, 2, seed=11)
-    es = AerSimulator(method="extended_stabilizer")
+    # norm_estimation: the default Metropolis sampler is documented to fail on circuits with many
+    # zero-probability outcomes, which is exactly the hidden-shift case (D-009)
+    es = AerSimulator(method="extended_stabilizer", extended_stabilizer_sampling_method="norm_estimation")
     qm = hs.circuit.copy()
     qm.measure_all()
     t0 = time.perf_counter()
-    cnt = es.run(transpile(qm, es, optimization_level=0), shots=20, seed_simulator=3).result().get_counts()
+    cnt = es.run(transpile(qm, es, optimization_level=0), shots=5, seed_simulator=3).result().get_counts()
     hits = sum(v for k, v in cnt.items() if int(k, 2) == hs.known_bitstring)
-    res["extended_stabilizer_known_answer"] = {"case": hs.name, "shots": 20, "hits": hits,
-                                               "seconds": time.perf_counter() - t0, "pass": hits == 20}
-    print("  ext-stab hidden shift:", hits, "/ 20")
+    res["extended_stabilizer_known_answer"] = {"case": hs.name, "sampling_method": "norm_estimation", "shots": 5,
+                                               "hits": hits, "seconds": time.perf_counter() - t0, "pass": hits == 5}
+    print("  ext-stab hidden shift:", hits, "/ 5")
 
     # PyZX: translation checked against Qiskit's unitary (big-endian -> bit reversal), then full_reduce
     zc = to_pyzx(hs.circuit)
@@ -278,9 +283,12 @@ def baseline_cases() -> list[dict]:
         for mt in (10**4, 10**5, 10**6):
             cases.append({"id": f"pauliprop_kicked_ising_n100_s{steps}_mt{mt}", "tool": "pauli_prop",
                           "n": 100, "steps": steps, "max_terms": mt})
-    for m, ccz in ((10, 1), (10, 2), (10, 3), (20, 2)):
-        cases.append({"id": f"aer_extstab_hidden_shift_n{2 * m}_ccz{ccz}", "tool": "aer_extstab", "m": m,
-                      "ccz": ccz, "shots": 10})
+    for m, ccz in ((10, 1), (10, 2), (10, 3), (20, 2)):  # default sampler: fast, but wrong here (D-009)
+        cases.append({"id": f"aer_extstab_metropolis_hidden_shift_n{2 * m}_ccz{ccz}", "tool": "aer_extstab",
+                      "m": m, "ccz": ccz, "shots": 10, "sampling": "resampled_metropolis"})
+    for m, ccz, shots in ((4, 2, 10), (10, 1, 3)):  # correct for deterministic output, but slow
+        cases.append({"id": f"aer_extstab_normest_hidden_shift_n{2 * m}_ccz{ccz}", "tool": "aer_extstab",
+                      "m": m, "ccz": ccz, "shots": shots, "sampling": "norm_estimation"})
     for m, ccz in ((20, 4), (20, 8), (30, 8)):
         cases.append({"id": f"pyzx_hidden_shift_n{2 * m}_ccz{ccz}", "tool": "pyzx", "m": m, "ccz": ccz})
     return cases
@@ -317,7 +325,9 @@ def run_one(case: dict) -> dict:
             c = G.random_brickwork(case["n"], case["d"], seed=31)
         else:
             c = G.qft_product(case["n"], seed=32)
-        sim = AerSimulator(method="statevector", precision=case["precision"])
+        # enable_truncation=False: otherwise Aer simulates only the light cone of the saved observable
+        # (first run: 30 qubits in 0.3 ms, required_memory_mb 1) and the full-state throughput is not measured.
+        sim = AerSimulator(method="statevector", precision=case["precision"], enable_truncation=False)
         from qiskit.quantum_info import SparsePauliOp
 
         qc = c.circuit.copy()
@@ -348,7 +358,9 @@ def run_one(case: dict) -> dict:
         qc.save_expectation_value(obs, qubits, label="obs")
         qc.save_matrix_product_state(label="mps")
         t0 = time.perf_counter()
-        r = sim.run(transpile(qc, sim, optimization_level=0)).result()
+        # no transpile(): the simulator target reports 63 qubits and transpile() refuses n=100; the circuits
+        # only contain gates the MPS method supports natively (h, rx, rzz)
+        r = sim.run(qc).result()
         wall = time.perf_counter() - t0
         mps = r.data(0)["mps"]
         bonds = [len(l) for l in mps[1]]
@@ -397,15 +409,16 @@ def run_one(case: dict) -> dict:
         from qiskit_aer import AerSimulator
 
         c = G.hidden_shift(case["m"], case["ccz"], seed=51)
-        sim = AerSimulator(method="extended_stabilizer")
+        sim = AerSimulator(method="extended_stabilizer", extended_stabilizer_sampling_method=case["sampling"])
         qm = c.circuit.copy()
         qm.measure_all()
         t0 = time.perf_counter()
         cnt = sim.run(transpile(qm, sim, optimization_level=0), shots=case["shots"],
                       seed_simulator=7).result().get_counts()
         hits = sum(v for k, v in cnt.items() if int(k, 2) == c.known_bitstring)
-        out = {"gates": c.circuit.size(), "t_count": 7 * case["ccz"], "wall_s": time.perf_counter() - t0,
-               "shots": case["shots"], "hits_known_answer": hits, "result_type": "samples"}
+        out = {"gates": c.circuit.size(), "t_count": c.extras["t_count"], "wall_s": time.perf_counter() - t0,
+               "shots": case["shots"], "hits_known_answer": hits, "sampling_method": case["sampling"],
+               "result_type": "samples"}
     elif tool == "pyzx":
         import pyzx as zx
 

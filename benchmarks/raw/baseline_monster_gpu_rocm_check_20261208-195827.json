@@ -1,0 +1,142 @@
+{
+ "suite": "gpu_rocm_check",
+ "machine": "monster",
+ "env": {
+  "timestamp_utc": "2026-12-08T18:58:27+00:00",
+  "git": {
+   "commit": "bfc046a27319b198be6e16906d3211711eff25f1",
+   "dirty": false,
+   "dirty_files": []
+  },
+  "platform": {
+   "system": "Linux",
+   "kernel": "7.3.8-1-cachyos",
+   "kernel_build": "#1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000",
+   "machine": "x86_64",
+   "os_release": [
+    "NAME=\"CachyOS Linux\"",
+    "PRETTY_NAME=\"CachyOS\""
+   ],
+   "python": "3.14.10"
+  },
+  "cpu": {
+   "model": "AMD Ryzen 9 5900XT 16-Core Processor",
+   "machine": "x86_64",
+   "logical_cpus": 32,
+   "simd_flags": [
+    "sse4_2",
+    "avx",
+    "avx2",
+    "fma"
+   ],
+   "l3_domains": [
+    {
+     "cpus": "0-7,16-23",
+     "size": "32768K"
+    },
+    {
+     "cpus": "8-15,24-31",
+     "size": "32768K"
+    }
+   ],
+   "governor": "performance",
+   "scaling_driver": "amd-pstate-epp",
+   "boost": "1",
+   "amd_pstate_status": "active"
+  },
+  "memory": {
+   "MemTotal": 134975950848,
+   "MemAvailable": 129196199936,
+   "MemFree": 117827784704,
+   "SwapTotal": 134975844352,
+   "SwapFree": 134971359232,
+   "HugePages_Total": 0,
+   "Hugepagesize": 2097152,
+   "AnonHugePages": 668991488
+  },
+  "cgroup_memory_max": "max",
+  "rlimit_memlock": [
+   8388608,
+   8388608
+  ],
+  "thp_enabled": "[always] madvise never",
+  "thp_defrag": "always defer [defer+madvise] madvise never",
+  "loadavg": [
+   2.19482421875,
+   5.4931640625,
+   10.03564453125
+  ],
+  "board": {
+   "vendor": "Micro-Star International Co., Ltd.",
+   "name": "MAG B550 TOMAHAWK (MS-7C91)",
+   "bios_version": "A.J0",
+   "bios_date": "09/05/2025",
+   "device_tree_model": null
+  },
+  "bios_settings": {
+   "pbo_curve_optimizer": "not recorded, user to supply",
+   "ram_timings": "not recorded, user to supply",
+   "ram_speed": "not recorded, user to supply"
+  },
+  "rocm": {
+   "rocm_version": "10.2.0",
+   "hip_version": "7.17.0-0000000",
+   "ttm_pages_limit": "16476556",
+   "amdgpu_no_system_mem_limit": "N"
+  },
+  "cuda": null,
+  "compiler": {
+   "cxx": "c++ (GCC) 16.2.1 20261122",
+   "cmake": "cmake version 4.5.1"
+  }
+ },
+ "results": {
+  "tool": "rocm_check",
+  "devices": 1,
+  "device0": {
+   "name": "AMD Radeon RX 9070",
+   "arch": "gfx1201",
+   "total_mem": 17095983104,
+   "free_mem": 16976445440,
+   "compute_units": 28,
+   "clock_khz": 2120000,
+   "mem_clock_khz": 1258000,
+   "mem_bus_width": 256,
+   "hip_runtime_version": 71700000,
+   "hip_driver_version": 71700000
+  },
+  "smoke_kernel": {
+   "elements": 1048576,
+   "mismatches": 0
+  },
+  "rocblas_create_handle_status": 0,
+  "rocblas_sgemm": {
+   "n": 4096,
+   "status": 0,
+   "median_s": 0.011292,
+   "tflops_median": 12.1715,
+   "tflops_best": 12.4073,
+   "max_rel_err_vs_host": 8.559e-08
+  },
+  "rocblas_dgemm": {
+   "n": 4096,
+   "status": 0,
+   "median_s": 0.211005,
+   "tflops_median": 0.6514,
+   "tflops_best": 0.6561,
+   "max_rel_err_vs_host": 1.675e-16
+  },
+  "rocsolver_cgesvd_vs_lapack": {
+   "n": 256,
+   "rocsolver_status": 0,
+   "rocsolver_info": 0,
+   "lapack_info": 0,
+   "max_abs_diff_rel_to_smax": 2.604e-05
+  },
+  "_pre_run": {
+   "loadavg_1m": 2.29931640625,
+   "cpu_busy_fraction_0p5s": 0.0031,
+   "mem_available": 129235857408
+  }
+ }
+}

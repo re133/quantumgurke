@@ -1,0 +1,159 @@
+{
+ "convention": "little-endian (qubit q = bit q)",
+ "generator": "scripts/phase0/refs/generators.py",
+ "circuits": [
+  {
+   "file": "clifford_random_n12_d8_seed1.qasm",
+   "family": "clifford_random",
+   "params": {
+    "n": 12,
+    "d": 8,
+    "seed": 1
+   },
+   "qubits": 12,
+   "gates": 131,
+   "clifford": true,
+   "known_bitstring": null,
+   "sha256": "eb5dbd33221e8a3504a2f2541aa4b4e8f2dddd0e7340a40be5afea78b479274b"
+  },
+  {
+   "file": "hidden_shift_n12_ccz0_seed2.qasm",
+   "family": "hidden_shift",
+   "params": {
+    "n": 12,
+    "ccz": 0,
+    "seed": 2
+   },
+   "qubits": 12,
+   "gates": 68,
+   "clifford": true,
+   "known_bitstring": 3430,
+   "sha256": "9d4ac373f8628f8a447a6b05c193d9b0703a36ae63efd6d49875f8801b7a8096"
+  },
+  {
+   "file": "hidden_shift_n12_ccz3_seed3.qasm",
+   "family": "hidden_shift",
+   "params": {
+    "n": 12,
+    "ccz": 3,
+    "seed": 3
+   },
+   "qubits": 12,
+   "gates": 72,
+   "clifford": false,
+   "known_bitstring": 3323,
+   "sha256": "4a58215616b2c2e794b48a7c1ebe5cad49f9876cd01a84f69f31204dadba927c"
+  },
+  {
+   "file": "qaoa_1d_n12_p2_seed4.qasm",
+   "family": "qaoa_1d",
+   "params": {
+    "n": 12,
+    "p": 2,
+    "seed": 4
+   },
+   "qubits": 12,
+   "gates": 60,
+   "clifford": false,
+   "known_bitstring": null,
+   "sha256": "979fd8c9a8bb0204d2e745f31308fe2f3ce66d2108c97c0569fcbe3f0a6a3c8f"
+  },
+  {
+   "file": "qaoa_2d_r3_c4_p2_seed5.qasm",
+   "family": "qaoa_2d",
+   "params": {
+    "r": 3,
+    "c": 4,
+    "p": 2,
+    "seed": 5
+   },
+   "qubits": 12,
+   "gates": 70,
+   "clifford": false,
+   "known_bitstring": null,
+   "sha256": "5b7a88602c24fce6cb50bc4eaed29eff0e897f98110f90343b4ceca5c1879254"
+  },
+  {
+   "file": "kicked_ising_1d_n12_steps5_th0.3.qasm",
+   "family": "kicked_ising_1d",
+   "params": {
+    "n": 12,
+    "steps": 5,
+    "th": 0.3
+   },
+   "qubits": 12,
+   "gates": 115,
+   "clifford": false,
+   "known_bitstring": null,
+   "sha256": "7efe79400198e7f3c7ab2b293c64b6d31b86fec2de0710a404bc6b4581f65567"
+  },
+  {
+   "file": "qft_product_n12_seed6.qasm",
+   "family": "qft_product",
+   "params": {
+    "n": 12,
+    "seed": 6
+   },
+   "qubits": 12,
+   "gates": 108,
+   "clifford": false,
+   "known_bitstring": null,
+   "sha256": "8cccdb7a0fd4886c76fc777612ae96ad79dc40e87508a64a380d5226a7d63792"
+  },
+  {
+   "file": "random_brickwork_n12_d8_seed7.qasm",
+   "family": "random_brickwork",
+   "params": {
+    "n": 12,
+    "d": 8,
+    "seed": 7
+   },
+   "qubits": 12,
+   "gates": 140,
+   "clifford": false,
+   "known_bitstring": null,
+   "sha256": "b1772980a2679d0f3b1adea604161a851e891d6800fe7f7af1fc8e3d567bf7a7"
+  },
+  {
+   "file": "clifford_random_mirror_n12_d8_seed1.qasm",
+   "family": "clifford_random_mirror",
+   "params": {
+    "n": 12,
+    "d": 8,
+    "seed": 1
+   },
+   "qubits": 12,
+   "gates": 262,
+   "clifford": true,
+   "known_bitstring": 0,
+   "sha256": "2da6e5d435c946b63b05bec0aa59ff60c82880887bd1c11305532afebeb3bb71"
+  },
+  {
+   "file": "qft_product_mirror_n12_seed6.qasm",
+   "family": "qft_product_mirror",
+   "params": {
+    "n": 12,
+    "seed": 6
+   },
+   "qubits": 12,
+   "gates": 216,
+   "clifford": false,
+   "known_bitstring": 0,
+   "sha256": "85d22825db3c7dcb9f2be7389332d13b35517cb26d4713eee6c4302747607ce5"
+  },
+  {
+   "file": "random_brickwork_mirror_n12_d8_seed7.qasm",
+   "family": "random_brickwork_mirror",
+   "params": {
+    "n": 12,
+    "d": 8,
+    "seed": 7
+   },
+   "qubits": 12,
+   "gates": 280,
+   "clifford": false,
+   "known_bitstring": 0,
+   "sha256": "ab6afb0f70d59a716b80d38b39e5f1b64f043a07c8784d99325604041c40466c"
+  }
+ ]
+}
