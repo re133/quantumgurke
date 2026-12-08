@@ -375,16 +375,19 @@ def sec_refs(suites) -> str:
         out.append("")
         out.append(table(["Fall", "Gatter", "Qiskit SV", "quimb", "Aer MPS", "Aer single", "Stim (c64)",
                           "bekannte Antwort"], rows))
+        if r.get("skipped_tools"):
+            out += ["", f"**Nicht installiert, übersprungen:** {', '.join(r['skipped_tools'])}"]
         pp = r.get("pauli_prop_exact", [])
         out += ["", "**pauli-prop ohne Trunkierung vs. Statevector:** " + "; ".join(
             f"{p['case']} {p['observable']}: |Δ| = {p['abs_diff']:.1e} ({p['terms']} Terme)" for p in pp)]
         es = r.get("extended_stabilizer_known_answer", {})
         out.append(f"**Aer extended_stabilizer** {es.get('case')}: {es.get('hits')}/{es.get('shots')} Shots = "
                    f"bekannte Antwort, {es.get('seconds', 0):.1f} s")
-        z = r.get("pyzx", {})
-        out.append(f"**PyZX** {z.get('case')}: Übersetzung max |Δ| = {z.get('translation_max_abs_diff', 0):.1e}, "
-                   f"T-Count {z.get('tcount_before')} → {z.get('tcount_after_full_reduce')}, "
-                   f"Äquivalenz geprüft: {z.get('optimised_equals_original')}")
+        z = r.get("pyzx")
+        if z:
+            out.append(f"**PyZX** {z.get('case')}: Übersetzung max |Δ| = {z.get('translation_max_abs_diff', 0):.1e}, "
+                       f"T-Count {z.get('tcount_before')} → {z.get('tcount_after_full_reduce')}, "
+                       f"Äquivalenz geprüft: {z.get('optimised_equals_original')}")
     if "refs_baseline" in suites:
         r = suites["refs_baseline"][1]["results"]
         rows = []

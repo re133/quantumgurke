@@ -20,18 +20,20 @@ Siehe `masterplan_quantumgurke.md` (v3) für Ziele und Abnahmekriterien, `DECISI
 
 ## Was noch zu tun ist, bevor Phase 0 abgeschlossen ist
 
-1. **Pi 5 messen.** Auf dem Pi (64-Bit-OS, `cmake`, `g++`, `python3-venv`, Internet für pip):
-   `git clone …/quantumgurke && cd quantumgurke && QG_MACHINE=pi5 scripts/phase0/run_phase0.sh`.
+1. **Pi 5 messen.** Auf dem Pi (64-Bit-OS, `cmake`, `g++`, `python3-venv`, optional `hwloc`, `liblapack-dev`,
+   Internet für pip): das Repo vom Monster holen (z. B. `git clone ssh://<monster>/<pfad>/QuantumGurke`), dann
+   `QG_MACHINE=pi5 scripts/phase0/run_phase0.sh`.
    Das Skript erkennt ohne ROCm automatisch, dass die GPU-Suiten entfallen, und skaliert die Zustandsgrößen an
    MemAvailable. Danach `benchmarks/raw/baseline_pi5_*.json` und den neu generierten `HARDWARE_BASELINE.md`
-   committen. Offen ist, ob `pauli-prop` (Rust-Erweiterung) auf aarch64 ein Wheel hat. Fehlt es, warnt das
-   Skript und läuft ohne pauli-prop weiter.
+   committen. **Stim hat kein Linux-aarch64-Wheel** (D-013): pip baut es aus dem Quellcode, das dauert auf dem
+   Pi lange. Scheitert der Build, überspringt die Kreuzvalidierung Stim sichtbar, und die Stim-Baselines
+   werden als Fehler protokolliert. pauli-prop hat ein aarch64-Wheel.
 2. **BIOS-Einstellungen des Monsters nachtragen** (PBO/Curve Optimizer, RAM-Takt und -Timings). Ohne root
    nicht lesbar. In den JSONs steht "not recorded, user to supply".
 3. Optional: Julia + PauliPropagation.jl als zweite Pauli-Propagation-Baseline (Masterplan Phase 4).
 
 Erst danach Phase 1 (Fundament) beginnen. Vorläufige Richtungsentscheidungen für spätere Phasen stehen in
-`DECISIONS.md` D-008 bis D-012.
+`DECISIONS.md` D-008 bis D-013 (D-013: Stim als Pflichtabhängigkeit widerspricht dem Plan auf aarch64).
 
 ## Bekannte Werkzeugprobleme (Details in DECISIONS.md)
 * Aer MPS `mps_lapack=True` stürzt ab (Reproducer `scripts/phase0/repro/`), Standardmodus hat ~5e-9

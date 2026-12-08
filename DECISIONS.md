@@ -143,3 +143,16 @@ Richtungsentscheidungen. Die endgültige Entscheidung fällt in der jeweiligen P
    gegen Referenz-LAPACK linken. Die GPU kommt nur in Frage, wenn Phase 5 bei größeren n etwas anderes zeigt.
 7. **Vergleichswerte für Phase 2:** Aer statevector braucht für Random-Brickwork mit 30 Qubits und Tiefe 10
    (445 Gatter, Fusion an) 59,3 s (single) bzw. 82,9 s (double), alle 32 Threads.
+
+## D-013 · Stim hat keine Linux-aarch64-Wheels: Korrekturkandidat für den Masterplan (2026-12-08)
+**Befund:** Stim 1.16.0 auf PyPI liefert Wheels für Linux x86-64, macOS arm64 und Windows, aber **keine für
+Linux aarch64** (geprüft über die PyPI-Dateiliste und `uv pip install --only-binary :all:` für Python 3.11–3.13).
+Auf dem Raspberry Pi (und auf ARM-Servern) baut `pip install stim` aus dem Quellcode. Das braucht einen
+C++-Compiler und dauert lange. pauli-prop hat dagegen ein manylinux-aarch64-Wheel.
+**Widerspruch zum Plan:** Masterplan 4 führt Stim als Pflichtabhängigkeit "leicht, Wheels für alle
+Plattformen". Für `pip install quantumgurke` auf dem Pi stimmt das nicht.
+**Vorschlag (Entscheidung in Phase 1):** Stim zum Extra machen (`quantumgurke[clifford]`), solange es kein
+aarch64-Wheel gibt. Der Router weicht ohne Stim für Clifford-Schaltkreise auf E-SV/E-LM aus bzw. lehnt mit
+Hinweis ab. Alternativ selbst aarch64-Wheels von Stim bauen und hosten, was mehr Aufwand ist.
+**Phase 0:** Die Kreuzvalidierung überspringt fehlende optionale Werkzeuge (quimb, Stim, PyZX, pauli-prop)
+sichtbar (`skipped_tools`), statt abzubrechen. Der Pi-Lauf versucht den Stim-Build aus dem Quellcode.

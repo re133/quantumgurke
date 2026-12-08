@@ -120,42 +120,61 @@ def z_on_zero_state(op) -> float:
 
 # ----------------------------------------------------------------------------- crosscheck
 
+def available(module: str) -> bool:
+    """Optional reference tools may be missing on some platforms (e.g. no Stim wheel for Linux aarch64)."""
+    import importlib.util
+
+    return importlib.util.find_spec(module) is not None
+
+
+OPTIONAL = ("quimb", "stim", "pyzx", "pauli_prop")
+
+
 def convention_checks() -> dict:
     """Pin down every tool's bit order with |q0 = 1> on 3 qubits (expected little-endian index 1)."""
     import numpy as np
-    import pyzx as zx
-    import stim
     from qiskit import QuantumCircuit
 
     qc = QuantumCircuit(3)
     qc.x(0)
     out = {}
+    expected = {"aer_index_of_q0": 1}
     a, _ = aer_state(qc)
     out["aer_index_of_q0"] = int(np.argmax(np.abs(a)))
-    q = quimb_circuit(qc)
-    out["quimb_dense_index_of_q0"] = int(np.argmax(np.abs(q.psi.to_dense().ravel())))
-    sim = stim.TableauSimulator()
-    sim.do(to_stim(qc))
-    out["stim_little_index_of_q0"] = int(np.argmax(np.abs(sim.state_vector(endian="little"))))
-    zc = zx.Circuit(3)
-    zc.add_gate("NOT", 0)
-    out["pyzx_matrix_col0_index_of_q0"] = int(np.argmax(np.abs(zc.to_matrix()[:, 0])))
-    out["expected"] = {"aer_index_of_q0": 1, "quimb_dense_index_of_q0": 4, "stim_little_index_of_q0": 1,
-                       "pyzx_matrix_col0_index_of_q0": 4}
-    out["pass"] = all(out[k] == v for k, v in out["expected"].items())
+    if available("quimb"):
+        q = quimb_circuit(qc)
+        out["quimb_dense_index_of_q0"] = int(np.argmax(np.abs(q.psi.to_dense().ravel())))
+        expected["quimb_dense_index_of_q0"] = 4
+    if available("stim"):
+        import stim
+
+        sim = stim.TableauSimulator()
+        sim.do(to_stim(qc))
+        out["stim_little_index_of_q0"] = int(np.argmax(np.abs(sim.state_vector(endian="little"))))
+        expected["stim_little_index_of_q0"] = 1
+    if available("pyzx"):
+        import pyzx as zx
+
+        zc = zx.Circuit(3)
+        zc.add_gate("NOT", 0)
+        out["pyzx_matrix_col0_index_of_q0"] = int(np.argmax(np.abs(zc.to_matrix()[:, 0])))
+        expected["pyzx_matrix_col0_index_of_q0"] = 4
+    out["expected"] = expected
+    out["pass"] = all(out[k] == v for k, v in expected.items())
     return out
 
 
 def crosscheck(machine: str) -> None:
     import numpy as np
-    import pyzx as zx
-    import stim
     from qiskit import transpile
     from qiskit.quantum_info import Operator, SparsePauliOp, Statevector
     from qiskit_aer import AerSimulator
-    from pauli_prop import propagate_through_circuit
 
-    res = {"tolerances": TOL, "conventions": convention_checks(), "cases": []}
+    have = {m: available(m) for m in OPTIONAL}
+    res = {"tolerances": TOL, "conventions": convention_checks(), "cases": [],
+           "skipped_tools": [m for m, ok in have.items() if not ok]}
+    if res["skipped_tools"]:
+        print("  not installed, skipped:", res["skipped_tools"])
     print("conventions:", res["conventions"])
     for case in G.crosscheck_library(12):
         n = case.circuit.num_qubits
@@ -164,10 +183,13 @@ def crosscheck(machine: str) -> None:
         ref, _ = aer_state(case.circuit)
         chk = rec["checks"]
         chk["qiskit_statevector"] = compare(ref, Statevector(case.circuit).data)
-        chk["quimb_dense"] = compare(ref, to_little_endian(quimb_circuit(case.circuit).psi.to_dense().ravel(), n))
+        if have["quimb"]:
+            chk["quimb_dense"] = compare(ref, to_little_endian(quimb_circuit(case.circuit).psi.to_dense().ravel(), n))
         chk["aer_mps"] = compare(ref, aer_state(case.circuit, "matrix_product_state")[0])
         chk["aer_statevector_single"] = compare(ref, aer_state(case.circuit, precision="single")[0])
-        if case.clifford:
+        if case.clifford and have["stim"]:
+            import stim
+
             sim = stim.TableauSimulator()
             sim.do(to_stim(case.circuit))
             chk["stim_state_vector_c64"] = compare(ref, sim.state_vector(endian="little"))
@@ -175,7 +197,7 @@ def crosscheck(machine: str) -> None:
             probs = np.abs(ref) ** 2
             rec["known_answer"] = {"expected": case.known_bitstring, "aer_argmax": int(np.argmax(probs)),
                                    "aer_prob": float(probs[case.known_bitstring])}
-            if case.clifford:
+            if case.clifford and have["stim"]:
                 sc = to_stim(case.circuit)
                 sc.append("M", range(n))
                 shots = sc.compile_sampler(seed=5).sample(64)
@@ -192,8 +214,12 @@ def crosscheck(machine: str) -> None:
 
     # Pauli propagation (exact, no truncation) vs Aer expectation values
     pp = []
-    for case, paulis in ((G.kicked_ising_1d(12, 5, 0.3), [("Z", [6])]),
-                         (G.qaoa_1d(12, 2, seed=4), [("ZZ", [5, 6])])):
+    pp_cases = ()
+    if have["pauli_prop"]:
+        from pauli_prop import propagate_through_circuit
+
+        pp_cases = ((G.kicked_ising_1d(12, 5, 0.3), [("Z", [6])]), (G.qaoa_1d(12, 2, seed=4), [("ZZ", [5, 6])]))
+    for case, paulis in pp_cases:
         obs = SparsePauliOp.from_sparse_list([(p, q, 1.0) for p, q in paulis], 12)
         ref = float(Statevector(case.circuit).expectation_value(obs).real)
         t0 = time.perf_counter()
@@ -220,26 +246,30 @@ def crosscheck(machine: str) -> None:
     print("  ext-stab hidden shift:", hits, "/ 5")
 
     # PyZX: translation checked against Qiskit's unitary (big-endian -> bit reversal), then full_reduce
-    zc = to_pyzx(hs.circuit)
-    U = Operator(hs.circuit).data
-    nq = hs.circuit.num_qubits
-    perm = [int(format(i, f"0{nq}b")[::-1], 2) for i in range(2**nq)]
-    Ubig = U[np.ix_(perm, perm)]
-    M = zc.to_matrix()
-    idx = np.unravel_index(np.argmax(np.abs(Ubig)), Ubig.shape)
-    phase = M[idx] / Ubig[idx]
-    g = zc.to_graph()
-    zx.full_reduce(g)
-    opt = zx.extract_circuit(g.copy()).to_basic_gates()
-    res["pyzx"] = {"case": hs.name, "translation_max_abs_diff": float(np.max(np.abs(Ubig * phase - M))),
-                   "tcount_before": zx.tcount(zc), "tcount_after_full_reduce": zx.tcount(opt),
-                   "optimised_equals_original": bool(zx.compare_tensors(zc, opt, preserve_scalar=False))}
-    res["pyzx"]["pass"] = res["pyzx"]["translation_max_abs_diff"] < 1e-10 and res["pyzx"]["optimised_equals_original"]
-    print("  pyzx:", res["pyzx"])
+    if have["pyzx"]:
+        import pyzx as zx
+
+        zc = to_pyzx(hs.circuit)
+        U = Operator(hs.circuit).data
+        nq = hs.circuit.num_qubits
+        perm = [int(format(i, f"0{nq}b")[::-1], 2) for i in range(2**nq)]
+        Ubig = U[np.ix_(perm, perm)]
+        M = zc.to_matrix()
+        idx = np.unravel_index(np.argmax(np.abs(Ubig)), Ubig.shape)
+        phase = M[idx] / Ubig[idx]
+        g = zc.to_graph()
+        zx.full_reduce(g)
+        opt = zx.extract_circuit(g.copy()).to_basic_gates()
+        res["pyzx"] = {"case": hs.name, "translation_max_abs_diff": float(np.max(np.abs(Ubig * phase - M))),
+                       "tcount_before": zx.tcount(zc), "tcount_after_full_reduce": zx.tcount(opt),
+                       "optimised_equals_original": bool(zx.compare_tensors(zc, opt, preserve_scalar=False))}
+        res["pyzx"]["pass"] = res["pyzx"]["translation_max_abs_diff"] < 1e-10 and res["pyzx"]["optimised_equals_original"]
+        print("  pyzx:", res["pyzx"])
 
     flat = [c["pass"] for r in res["cases"] for c in r["checks"].values()]
-    flat += [p["pass"] for p in pp] + [res["extended_stabilizer_known_answer"]["pass"], res["pyzx"]["pass"],
-                                       res["conventions"]["pass"]]
+    flat += [p["pass"] for p in pp] + [res["extended_stabilizer_known_answer"]["pass"], res["conventions"]["pass"]]
+    if "pyzx" in res:
+        flat.append(res["pyzx"]["pass"])
     flat += [r["known_answer"]["aer_argmax"] == r["known_answer"]["expected"] for r in res["cases"]
              if "known_answer" in r]
     res["all_pass"] = all(flat)
@@ -250,8 +280,13 @@ def crosscheck(machine: str) -> None:
 def tool_versions() -> dict:
     import importlib.metadata as md
 
-    return {d: md.version(d) for d in ("numpy", "scipy", "stim", "qiskit", "qiskit-aer", "quimb", "cotengra",
-                                       "pyzx", "pauli-prop")}
+    out = {}
+    for d in ("numpy", "scipy", "stim", "qiskit", "qiskit-aer", "quimb", "cotengra", "pyzx", "pauli-prop"):
+        try:
+            out[d] = md.version(d)
+        except md.PackageNotFoundError:
+            out[d] = "not installed"
+    return out
 
 
 # ----------------------------------------------------------------------------- baseline cases
