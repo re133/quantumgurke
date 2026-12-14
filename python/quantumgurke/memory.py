@@ -15,12 +15,12 @@ GIB = 1 << 30
 def parse_size(text: str) -> int:
     match = re.fullmatch(r"([0-9]+(?:\.[0-9]+)?)\s*([KMGT]?)(i?B)?", text.strip(), re.I)
     if not match:
-        raise ValueError("Speicher z. B. als 512MiB oder 2GiB angeben")
+        raise ValueError("Specify a size such as 512MiB or 2GiB")
     number, unit, suffix = match.groups()
     base = 1000 if suffix and suffix.lower() == "b" else 1024
     value = float(number) * base ** " KMGT".index(unit.upper())
     if not math.isfinite(value) or value < 1:
-        raise ValueError("Ungültige Speichergröße")
+        raise ValueError("Invalid memory size")
     return int(value)
 
 
@@ -88,7 +88,7 @@ def budget(total, available, cap=None, remaining=None, process=None, max_memory=
     reserve = max(GIB, (effective * 15 + 99) // 100)
     safe = max(0, free - reserve)
     if max_memory is not None and max_memory <= 0:
-        raise ValueError("Speicherlimit muss positiv sein")
+        raise ValueError("The memory limit must be positive")
     chosen = safe if max_memory is None else min(free, max_memory)
     return dict(total=total, available=available, effective=effective, headroom=free,
                 cgroup_limit=cap, cgroup_remaining=remaining, process_remaining=process or {},
@@ -109,7 +109,7 @@ def dense_limit(size: int, amplitude_bytes: int):
 def engine_limits(size: int, qubits: int = 100):
     """Planning estimates for future engines, with temporary workspace included."""
     if qubits < 1:
-        raise ValueError("Mindestens ein Qubit erforderlich")
+        raise ValueError("At least one qubit is required")
     return {
         "complex64": dense_limit(size, 8),
         "complex128": dense_limit(size, 16),

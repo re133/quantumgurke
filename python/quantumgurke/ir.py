@@ -40,18 +40,18 @@ class Circuit:
 
     def __post_init__(self):
         if type(self.qubits) is not int or not 1 <= self.qubits <= MAX_QUBITS:
-            raise ValueError("Ungültige Registergröße")
+            raise ValueError("Invalid register size")
         if len(self.gates) > MAX_GATES or not math.isfinite(self.global_phase):
-            raise ValueError("Ungültige Schaltungsgröße oder Phase")
+            raise ValueError("Invalid circuit size or phase")
         for gate in self.gates:
             if GATES.get(gate.name) != (len(gate.qubits), len(gate.params)):
-                raise ValueError(f"Gatter nicht unterstützt oder ungültig: {gate.name}")
+                raise ValueError(f"Unsupported or invalid gate: {gate.name}")
             if len(set(gate.qubits)) != len(gate.qubits) or any(
                 type(q) is not int or not 0 <= q < self.qubits for q in gate.qubits
             ):
-                raise ValueError("Ungültige Qubit-Indizes")
+                raise ValueError("Invalid qubit indices")
             if not all(map(math.isfinite, gate.params)):
-                raise ValueError("Nicht endlicher Winkel")
+                raise ValueError("Gate angles must be finite")
 
     def to_qiskit(self):
         from qiskit import QuantumCircuit
@@ -69,9 +69,9 @@ def from_qiskit(qc) -> Circuit:
     from qiskit.circuit.library.standard_gates import get_standard_gate_name_mapping
 
     if qc.num_parameters or qc.num_clbits:
-        raise ValueError("Nur gebundene Schaltungen ohne klassische Bits werden unterstützt")
+        raise ValueError("Bind all parameters and remove classical bits before importing")
     if len(qc.data) > MAX_GATES:
-        raise ValueError("Zu viele Gatter")
+        raise ValueError("Too many gates")
     mapping = get_standard_gate_name_mapping()
     gates = []
     for item in qc.data:
@@ -80,7 +80,7 @@ def from_qiskit(qc) -> Circuit:
             continue
         if (op.name not in GATES or op.name not in mapping
                 or op.base_class is not mapping[op.name].base_class):
-            raise ValueError(f"Unbekanntes Gatter: {op.name}")
+            raise ValueError(f"Unknown gate: {op.name}")
         indices = tuple(qc.find_bit(q).index for q in item.qubits)
         gates.append(Gate(op.name, indices, tuple(map(float, op.params))))
     return Circuit(qc.num_qubits, tuple(gates), float(qc.global_phase))
@@ -89,11 +89,11 @@ def from_qiskit(qc) -> Circuit:
 def _bounded_source(source: str):
     """Bound allocation before invoking Qiskit. Only indexed scalar operands are allowed."""
     if len(source) > MAX_BYTES or len(source.encode()) > MAX_BYTES:
-        raise ValueError("QASM-Datei zu groß")
+        raise ValueError("QASM source exceeds 2 MiB")
     text = re.sub(r"//[^\n]*", "", source)
     header = re.match(r"\s*OPENQASM\s+([23])(?:\.0)?\s*;", text)
     if not header:
-        raise ValueError("OPENQASM 2.0 oder 3.0 erwartet")
+        raise ValueError("Expected OPENQASM 2.0 or 3.0")
     version = int(header[1])
     body = text[header.end():]
     lib = "qelib1.inc" if version == 2 else "stdgates.inc"
@@ -117,21 +117,21 @@ def _bounded_source(source: str):
         if decl or decl3:
             name, width = decl.groups() if decl else (decl3[2], decl3[1])
             if name in registers or not 0 < int(width) <= MAX_QUBITS:
-                raise ValueError("Ungültige Registergröße")
+                raise ValueError("Invalid register size")
             registers[name] = int(width)
             continue
         op = re.fullmatch(r"(\w+)\s*(?:\(([0-9.eEpi+*/(),\s-]{1,256})\))?\s*(.+)", stmt, re.S)
         if not op or op[1] not in _QASM_NAMES or "**" in (op[2] or ""):
-            raise ValueError("Anweisung außerhalb der unterstützten QASM-Teilmenge")
+            raise ValueError("Unsupported QASM statement")
         for operand in op[3].split(","):
             bit = re.fullmatch(r"\s*(\w+)\s*\[\s*([0-9]+)\s*\]\s*", operand)
             if not bit or int(bit[2]) >= registers.get(bit[1], 0):
-                raise ValueError("Einzeln indizierte Qubits erwartet")
+                raise ValueError("Expected individual qubit indices within the declared registers")
         count += 3 if version == 3 and op[1] in {"ccz", "rzz"} else 1
         if count > MAX_GATES:
-            raise ValueError("Zu viele Gatter")
+            raise ValueError("Too many gates")
     if not 0 < sum(registers.values()) <= MAX_QUBITS:
-        raise ValueError("Ungültige Registergröße")
+        raise ValueError("Invalid register size")
     return version
 
 

@@ -1,49 +1,58 @@
 # QuantumGurke
 
-QuantumGurke prüft Hardware und Speicherbedarf für Quantenschaltungen. Der Entwicklungsstand
-`0.1.0.dev0` enthält den Hardwarecheck, die Vorabprüfung für dichte CPU-Zustände und den
-Schaltungsimport. Die erste eigene Simulationsengine folgt in Phase 2.
+A 30-qubit statevector takes 8 GiB in single precision. Add one qubit and it takes 16 GiB.
+`qgurke` checks how far your machine can go before you allocate the state.
 
-## Installation aus dem Repository
-
-Für x86-64 werden Python ab 3.11, CMake ab 3.24 und ein C++20-Compiler benötigt.
-Unter Linux verwendet der Build vorhandene Highway- und hwloc-Bibliotheken für SIMD-Erkennung
-und Topologie. Ohne diese Bibliotheken übernehmen NumPy und psutil die Grunddaten.
-Cache-Domänen und Kerntypen können dann fehlen.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install ".[qiskit,oracle]"
-qgurke doctor
-qgurke doctor --json
-qgurke preflight 26 --max-memory 1GiB --passes 120
-python -m pytest -q
+```text
+$ qgurke preflight 30 --max-memory 6GiB
+Error: 30 qubits (complex64) need 8 GiB. Budget is 6 GiB. Try at most 29 qubits.
 ```
 
-Unter Windows in PowerShell mit `py -m venv .venv` und `.venv\Scripts\Activate.ps1` beginnen.
-Für die vorhandene uv-Umgebung genügt `uv pip install -e ".[qiskit,oracle]"`.
-Ohne Extras reicht `python -m pip install .` für die CLI. Der QASM-Import braucht das Extra
-`qiskit`. Das Extra `oracle` bringt Aer und pytest für die Referenztests mit.
+You can also import OpenQASM 2 and 3 circuits and pass them to Qiskit.
+QuantumGurke's own simulator is still in development.
 
-## Was passt in den Speicher?
+## Install from source
 
-`qgurke doctor` liest den freien Speicher bei jedem Aufruf neu. Die CPU-Kalibrierung läuft auf
-einem Thread und wird unter `~/.cache/quantumgurke/hardware.json` oder im XDG-Cache gespeichert.
-Mit `--refresh` wird neu gemessen. `--scratch PFAD` wählt das Verzeichnis für die Platzabfrage.
+You'll need Python 3.11 or later and a C++20 compiler on x86-64 Linux or Windows.
+The build uses CMake 3.24 or later. If available, Highway and hwloc provide SIMD
+and CPU topology details. Without them, the hardware check uses NumPy and psutil.
 
-`qgurke preflight N` prüft einen dichten CPU-Zustand mit 8 Byte je Amplitude
-(`--precision complex128` für 16 Byte). Das Budget berücksichtigt den verfügbaren RAM,
-verbleibende cgroup- und Prozesslimits sowie eine Reserve von mindestens 1 GiB bzw. 15 %
-des effektiv zugänglichen Gesamtspeichers. Swap zählt nie mit. `--max-memory` setzt ein
-explizites Budget innerhalb des freien Speichers. Eine verkleinerte Reserve erzeugt eine Warnung.
+```bash
+git clone https://github.com/re133/quantumgurke.git
+cd quantumgurke
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install .
+qgurke doctor
+```
 
-Mit `--passes` lässt sich die Zahl der erwarteten Zustandsdurchläufe angeben. Die Zeit basiert
-auf einem einfachen Hadamard-Kernel. Bei mehr als zehn Minuten braucht ein Skript `--yes`.
-Exitcode 2 signalisiert eine Ablehnung. Die Prüfung reserviert keinen Zustandsvektor.
-Die Angaben für MPS, Pauli-Terme und Frames sind vorläufige Schätzungen (D-018).
+On Windows, create the environment with `py -m venv .venv` and activate it in
+PowerShell with `.venv\Scripts\Activate.ps1`.
 
-## Schaltungsimport
+## Check a memory budget
+
+```bash
+qgurke doctor --json
+qgurke preflight 26 --precision complex128 --passes 120
+```
+
+The check uses 8 bytes per amplitude for `complex64` and 16 for `complex128`.
+It accounts for available RAM, cgroup limits and process limits. By default, it
+reserves 15% of effective RAM or 1 GiB, whichever is larger. Swap is excluded.
+`--max-memory` overrides the budget up to the available memory. Reducing the
+reserve prints a warning.
+
+`--passes` estimates the time for a given number of full passes over the state
+using a single-threaded Hadamard benchmark. For estimates over ten minutes,
+scripts must pass `--yes`. A rejected request exits with code 2.
+
+Free memory is checked every time. CPU calibration is cached in
+`~/.cache/quantumgurke/hardware.json` or the XDG cache directory.
+Run `qgurke doctor --refresh` to repeat it.
+
+## Import a circuit
+
+Install the Qiskit extra with `python -m pip install ".[qiskit]"`.
 
 ```python
 import quantumgurke as qg
@@ -55,31 +64,30 @@ h q[0];
 cx q[0], q[1];
 ''')
 print(bell.gates)
-print(qg.preflight(bell.qubits, passes=len(bell.gates)))
 print(bell.to_qiskit())
 ```
 
-Der Import nutzt Qiskit für eine unitäre Teilmenge von OpenQASM 2 und 3. Qubit 0 ist das
-niederwertigste Bit. Unterstützt sind einzeln indizierte Registerqubits, feste numerische Winkel
-und die in `python/quantumgurke/ir.py` aufgeführten Standardgatter, soweit der jeweilige Parser
-sie kennt. Barrieren entfallen. Messungen, klassische Steuerung, freie Parameter, Registeroperationen
-und allgemeine benutzerdefinierte Gatter sind ausgeschlossen. Obergrenzen gelten für 2 MiB
-Quelltext, 100 000 Qubits und 100 000 Gatter. Der Import ist für vertrauenswürdige Dateien gedacht.
+The importer accepts a unitary subset of OpenQASM 2 and 3 with indexed qubits
+and numeric angles. Qubit 0 is the least significant bit. See the
+[gate list](python/quantumgurke/ir.py) for supported operations. The importer
+drops barriers and rejects measurements, classical control, unbound parameters
+and arbitrary gate definitions. Use trusted input up to 2 MiB, 100,000 qubits
+and 100,000 gates.
 
-## Optionale GPU-Prüfung
+## Optional GPU check
 
-Bei einem Quellbuild aktivieren `-DQG_ROCM=ON` bzw. `-DQG_CUDA=ON` einen separaten
-GPU-Prozess. Auf dem Entwicklungsrechner mit RX 9070 funktioniert folgender Build.
+Build with `-DQG_ROCM=ON` or `-DQG_CUDA=ON` to include a separate GPU probe.
+This example targets a Radeon RX 9070 with ROCm in `/opt/rocm`.
 
 ```bash
 export ROCM_PATH=/opt/rocm
 export PATH="$ROCM_PATH/bin:$PATH"
-CMAKE_ARGS="-DQG_ROCM=ON -DCMAKE_HIP_ARCHITECTURES=gfx1201 -DCMAKE_PREFIX_PATH=$ROCM_PATH" uv pip install -e .
+CMAKE_ARGS="-DQG_ROCM=ON -DCMAKE_HIP_ARCHITECTURES=gfx1201 -DCMAKE_PREFIX_PATH=$ROCM_PATH" python -m pip install .
 qgurke doctor --refresh
 ```
 
-Die Probe validiert FP32- und FP64-Ergebnisse und fragt freien VRAM ab. Ihre Rechenrate bezieht
-sich auf den kurzen Testkernel. Bei fehlendem oder fehlerhaftem Treiber bleibt die CPU verfügbar.
-CUDA ist hier ungeprüft.
+The probe checks FP32 and FP64 results and reports available VRAM. Its throughput
+applies to the test kernel only. CPU checks still work if the driver fails.
+The CUDA probe has yet to be tested on NVIDIA hardware.
 
-[Projektstand](STATUS.md) · [Entscheidungen](DECISIONS.md) · [Messdaten](HARDWARE_BASELINE.md) · [Mitwirken](CONTRIBUTING.md)
+[Project status](STATUS.md) · [Contributing](CONTRIBUTING.md) · [Raw benchmarks](benchmarks/raw)

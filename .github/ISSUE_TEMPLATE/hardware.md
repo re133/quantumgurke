@@ -1,11 +1,11 @@
 ---
-name: Hardwarebericht
-about: Unerwartete Hardwareerkennung oder Speichergrenzen melden
+name: Hardware detection
+about: Report incorrect device details or memory limits
 ---
 
-Welche Hardware und welche Speichergrenzen erwartest du?
+What hardware and memory limits did you expect?
 
-Welche Werte hat QuantumGurke angezeigt?
+What did QuantumGurke report?
 
-Bitte füge die Ausgabe von `qgurke doctor --json` nach Prüfung auf private Angaben hinzu.
-Erwähne bei Containern das eingestellte Speicherlimit.
+Please include the output of `qgurke doctor --json` after removing any private information.
+If you ran it in a container, include the configured memory limit.

@@ -1,18 +1,28 @@
-# Mitwirken
+# Contributing
 
-Die Entwicklung beginnt auf Linux und Windows mit x86-64. Der aktuelle Stand und die
-Abnahmekriterien stehen in [STATUS.md](STATUS.md) und im [Masterplan](masterplan_quantumgurke.md).
+We currently test x86-64 Linux and Windows. From the repository root, run
 
-* Python ab 3.11 mit Typangaben an öffentlichen Schnittstellen, C++20 im Namespace `qg`.
-* Änderungen mit `python -m pytest -q` aus dem Projektverzeichnis prüfen.
-  Für numerische Verfahren eine unabhängige Referenz und bekannte Testfälle ergänzen.
-* Toleranzen stehen in `tests/thresholds.toml`. Lockerungen, ausgelassene Tests und wichtige
-  technische Entscheidungen mit Begründung in `DECISIONS.md` festhalten.
-* Unter Linux führt `.venv/bin/python -B scripts/phase1/verify_linux.py` die Hardwareprüfung
-  und Speichertests in isolierten Bubblewrap-Containern mit 2, 4 und 8 GiB durch.
-  Dafür sind ein lokales Projekt-venv, systemd im Nutzerkontext und Bubblewrap erforderlich.
-  Die Ergebnisse landen in `benchmarks/raw/phase1_linux_*.json`.
-* Die Phase-0-Messreihe getrennt halten. `HARDWARE_BASELINE.md` ausschließlich mit
-  `python scripts/phase0/make_report.py` aus den zugehörigen Rohdaten erzeugen.
-* Vor einer Veröffentlichung von Hardwareberichten die enthaltenen Systemdaten prüfen.
-  Das Programm überträgt keine Telemetrie.
+```bash
+python -m pip install -e ".[qiskit,oracle]"
+python -m pytest -q
+```
+
+Use type hints on public Python interfaces and the `qg` namespace for C++20.
+For numerical changes, include a test against an independent implementation and
+a case with a known answer. Keep tolerances in [tests/thresholds.toml](tests/thresholds.toml).
+Document skipped tests and tolerance changes with supporting evidence in [DECISIONS.md](DECISIONS.md).
+
+## Checking memory limits on Linux
+
+With a project virtual environment, a systemd user session and Bubblewrap installed, run
+
+```bash
+.venv/bin/python -B scripts/phase1/verify_linux.py
+```
+
+This checks the host and three containers limited to 2, 4 and 8 GiB. Results go to
+`benchmarks/raw/phase1_linux_*.json`. Review the system information before sharing a report.
+
+The original hardware baseline has its own data set. Regenerate it with
+`python scripts/phase0/make_report.py`. The original engineering notes and baseline
+are in German. Please use English for new issues, documentation and code.

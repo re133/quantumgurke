@@ -1,12 +1,12 @@
 ---
-name: Fehlerbericht
-about: Einen reproduzierbaren Fehler melden
+name: Bug report
+about: Report a reproducible problem
 ---
 
-Welche Versionen von QuantumGurke, Python und Betriebssystem verwendest du?
+Which versions of QuantumGurke, Python and your operating system are you using?
 
-Mit welchen Schritten lässt sich der Fehler reproduzieren?
+How can we reproduce the problem?
 
-Was hast du erwartet und was ist passiert?
+What did you expect, and what happened instead?
 
-Bitte füge bei Importproblemen eine kleine Beispielschaltung ohne vertrauliche Daten hinzu.
+For import problems, please include a small circuit that you can share publicly.

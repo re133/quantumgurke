@@ -224,3 +224,13 @@ Der C++20-Build verwendet nanobind mit Stable ABI ab CPython 3.12. Sind hwloc od
 Build nicht verfügbar, liefern psutil und NumPy die Grunddaten. Die GPU-Prüfprogramme sind optionale
 Quellbuilds. Die Speicherprüfung reserviert keinen Zustand. Allokation und Berühren aller Seiten
 gehören unmittelbar vor die spätere Simulation in Phase 2.
+
+## D-020 · Phase 1 accepted on x86-64 (2026-12-14)
+The [first GitHub Actions run](https://github.com/re133/quantumgurke/actions/runs/49386024304)
+passed on Linux and Windows with Python 3.11, 3.12 and 3.14. The 2, 4 and 8 GiB container checks
+and both wheel jobs passed. Together with the local ROCm and Linux checks, this meets the
+Phase 1 criteria under D-017. The next phase is the CPU statevector engine and Stim integration.
+
+The repository is public at [re133/quantumgurke](https://github.com/re133/quantumgurke).
+Use English for repository content, CLI messages and contributions. Preserve measurement
+records in their original form.

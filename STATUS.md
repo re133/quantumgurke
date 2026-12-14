@@ -1,69 +1,59 @@
-# STATUS
+# Project status
 
-**Phase 1 – Fundament** · Stand 2026-12-14. Phase 0 für x86-64 abgenommen (D-017).
-Linux x86-64 ist lokal geprüft. Windows und die Ausführung der GitHub-Actions-Matrix sind offen.
-ARM64 einschließlich Pi 5 und Apple Silicon folgt später.
+**Phase 1 complete on x86-64, 2026-12-14.** The [first CI run](https://github.com/re133/quantumgurke/actions/runs/49386024304)
+passed all 11 jobs. The next step is a portable CPU statevector simulator and Stim integration.
+The memory limits printed by `qgurke doctor` are capacity estimates. Simulation accuracy
+and throughput still need to be measured.
 
-## Phase 1
+## What we verified
 
-| Bereich | Ergebnis |
+* Linux and Windows passed the tests on Python 3.11, 3.12 and 3.14. Both wheel builds passed.
+* Eight circuits and their eight mirrors went through OpenQASM 2 and 3, the internal circuit
+  representation and back to Qiskit. Aer double-precision amplitudes agreed within the
+  [test tolerances](tests/thresholds.toml).
+* In containers limited to 2, 4 and 8 GiB, the preflight check detected the limit and
+  rejected a 32-qubit dense state before allocating it.
+* The Linux hardware check ran with and without Highway and hwloc. The ROCm probe passed
+  on a Radeon RX 9070. CUDA is untested.
+
+The [Linux verification run](benchmarks/raw/phase1_linux_2026-12-14T203005.json) includes
+the hardware report, container results and source hashes. See [Contributing](CONTRIBUTING.md)
+for instructions to repeat it.
+
+## Hardware baseline
+
+The [Phase 0 report](HARDWARE_BASELINE.md) uses 12 raw files from a clean checkout of
+`3df0335`. The full run completed with `scripts/phase0/run_phase0.sh --with-pin`.
+All 11 circuit checksums matched the manifest and the reference checks passed with all
+tools present. See D-015 through D-017 in [the decision log](DECISIONS.md).
+
+| Area | Evidence |
 |---|---|
-| Paket und CLI | C++20, scikit-build-core und nanobind. Linux-Wheel lokal mit und ohne Highway/hwloc gebaut. |
-| QASM und HQ-IR | Acht Basisschaltungen und acht Spiegelungen jeweils über QASM 2 und 3 gegen Aer complex128 geprüft. |
-| Hardware | `qgurke doctor` mit JSON, Kalibrierung, Speichergrenzen und isolierter ROCm-Probe auf der RX 9070 geprüft. CUDA ungeprüft. |
-| Preflight | In Bubblewrap mit realen cgroup-Limits von 2, 4 und 8 GiB geprüft. Jede Umgebung hat den zu großen Zustand abgelehnt. |
-| Tests | `.venv/bin/python -m pytest -q`. Rohdaten für die Linux-Hardwareprüfung und Container unter `benchmarks/raw/phase1_linux_*.json`. |
-| CI | `.github/workflows/x86.yml` für Linux und Windows, Container und cibuildwheel angelegt. Noch kein CI-Lauf. |
+| CPU memory, gates and thread placement | `cpu_membw`, `cpu_stream_ref`, `cpu_svkernel`, `cpu_placement` |
+| ROCm 10.2 on CachyOS, PCIe transfers and host registration up to 96 GiB | `gpu_rocm_check`, `gpu_bench`, `gpu_pin` |
+| SVD with MKL, reference LAPACK, OpenBLAS and rocSOLVER | `cpu_svd`, `gpu_svd` |
+| Stim, Aer, quimb, cotengra, PyZX and pauli-prop | `refs_crosscheck`, `refs_baseline` |
 
-**Nächster Schritt:** Windows-Build, CI-Matrix und Wheels prüfen. Phase 2 beginnt nach Abnahme des
-Fundaments mit dem portablen CPU-Statevector und Stim. Die Speicherwerte aus `doctor` sind
-Planungsgrenzen. Die Simulationsengine ist noch ausstehend.
+## Known issues and deferred work
 
-Siehe `masterplan_quantumgurke.md` (v3) für Ziele und Abnahmekriterien, `DECISIONS.md` für Entscheidungen und
-`HARDWARE_BASELINE.md` (generiert) für alle Messwerte.
+* Aer MPS crashes with `mps_lapack=True`. The [reproducer](scripts/phase0/repro/aer_mps_lapack_segfault.py)
+  and D-008 cover this. For deterministic outputs the extended-stabilizer sampler needs
+  `norm_estimation` (D-009). Throughput comparisons need `enable_truncation=False` (D-010).
+* BIOS tuning and RAM timings are unrecorded. Revisit GPU double precision in Phase 3
+  and test host memory pinning under pressure before relying on it (D-012, D-014).
+  PauliPropagation.jl remains an optional second reference for Phase 4.
+* ARM64, including Raspberry Pi 5 and Apple Silicon, is deferred. Check Stim wheel availability
+  again before starting that work (D-013).
 
-**Stand 2026-12-14:** Der Pi 5 ist derzeit nicht verfügbar. Auf dem Monster ließ sich der Bericht aus
-allen 12 Rohdateien von D-015 bytegenau reproduzieren. Die SHA-256-Prüfsummen aller 11 QASM-Dateien
-stimmen mit `benchmarks/circuits/manifest.json` überein. Die separat wiederholte Kreuzvalidierung
-bestand ohne ausgelassene Werkzeuge (D-016).
+### Raspberry Pi 5 baseline
 
-## Phase 0 – Abnahme: `HARDWARE_BASELINE.md` + `benchmarks/raw/baseline_*.json`, per Skript reproduzierbar
+Use a 64-bit OS with Git, CMake 3.24+, g++ with OpenMP, Python venv support and internet
+access for dependencies. hwloc and LAPACK development files are optional.
+Run `QG_MACHINE=pi5 scripts/phase0/run_phase0.sh` from a clean clone. Without ROCm the
+GPU suites are omitted. If Stim must build from source, allow extra time and check the
+reference results for missing tools. Keep the new `benchmarks/raw/baseline_pi5_*.json`
+files with the regenerated report.
 
-| Punkt | Stand |
-|---|---|
-| ROCm auf CachyOS verifiziert (hipcc, rocBLAS, rocSOLVER, gfx1201) | ✔ ROCm 10.2 aus den Arch-Paketen reicht, kein Distrobox nötig (`gpu_rocm_check`) |
-| Monster: Speicherbandbreite, Kernel-Durchsatz, CCD-Pinning | ✔ `cpu_membw`, `cpu_stream_ref`, `cpu_svkernel`, `cpu_placement` |
-| Monster: H2D/D2H/bidirektional, max. pinnbare Größe | ✔ `gpu_bench`, `gpu_pin` (≥ 96 GiB, Obergrenze nicht weiter getestet) |
-| Monster: SVD CPU vs. GPU | ✔ `cpu_svd` (MKL, Referenz-LAPACK, OpenBLAS), `gpu_svd` (rocSOLVER) |
-| Referenzwerkzeuge auf der Testbibliothek | ✔ Stim, Aer (statevector, MPS, extended_stabilizer), quimb + cotengra, PyZX, pauli-prop: Kreuzvalidierung bestanden (`refs_crosscheck`), Baselines in `refs_baseline` |
-| Raspberry Pi 5: dieselben Messungen | mit ARM64 zurückgestellt (D-017) |
-| Reproduzierbar per Skript | ✔ `scripts/phase0/run_phase0.sh --with-pin` lief aus einem frischen Clone komplett durch (Exit 0). Der Report stammt aus genau diesem Lauf (D-015) |
-
-## Zurückgestellte Aufgaben
-
-1. **Pi 5 messen.** Auf dem Pi (64-Bit-OS, Git, CMake ≥ 3.24, `g++` mit OpenMP, `python3-venv`, optional `hwloc`, `liblapack-dev`,
-   Internet für pip): das Repo vom Monster holen (z. B. `git clone ssh://<monster>/<pfad>/QuantumGurke`), dann
-   `QG_MACHINE=pi5 scripts/phase0/run_phase0.sh`.
-   Das Skript erkennt ohne ROCm automatisch, dass die GPU-Suiten entfallen, und skaliert die Zustandsgrößen an
-   MemAvailable. Danach `benchmarks/raw/baseline_pi5_*.json` und den neu generierten `HARDWARE_BASELINE.md`
-   committen. **Stim hat kein Linux-aarch64-Wheel** (D-013): pip baut es aus dem Quellcode, das dauert auf dem
-   Pi lange. Scheitert der Build, überspringt die Kreuzvalidierung Stim sichtbar, und die Stim-Baselines
-   werden als Fehler protokolliert. pauli-prop hat ein aarch64-Wheel.
-
-   **Übertragung ohne Git-Server** (lokal getestet). Auf dem Monster im Repo mit
-   `git bundle create ../QuantumGurke.bundle main` den eingecheckten Stand sichern. Die Datei auf den Pi
-   kopieren, dort mit `git clone -b main QuantumGurke.bundle QuantumGurke` auspacken und im neuen
-   Projektverzeichnis den obigen Lauf starten. So bleibt der Git-Hash für die Messprotokolle erhalten.
-2. **BIOS-Einstellungen des Monsters nachtragen** (PBO/Curve Optimizer, RAM-Takt und -Timings). Ohne root
-   nicht lesbar. In den JSONs steht "not recorded, user to supply".
-3. Optional: Julia + PauliPropagation.jl als zweite Pauli-Propagation-Baseline (Masterplan Phase 4).
-
-Die Entscheidung zu FP64 auf der GPU folgt in Phase 3 (D-012 Nr. 3). Das Pinning für E-OOC
-bleibt zu prüfen (D-014). Vor der ARM-Portierung die Verfügbarkeit von Stim erneut prüfen (D-013).
-
-## Bekannte Werkzeugprobleme (Details in DECISIONS.md)
-* Aer MPS `mps_lapack=True` stürzt ab (Reproducer `scripts/phase0/repro/`), Standardmodus hat ~5e-9
-  Amplitudenfehler (D-008).
-* Aer extended_stabilizer: Der Standard-Sampler ist bei deterministischen Ausgaben falsch, `norm_estimation`
-  ist korrekt, aber sehr langsam (D-009).
-* Aer statevector kürzt per Lichtkegel, Durchsatz-Baselines brauchen `enable_truncation=False` (D-010).
+For offline transfer, run `git bundle create ../QuantumGurke.bundle main` on the source
+machine. Copy the file to the Pi and run `git clone -b main QuantumGurke.bundle QuantumGurke`
+to preserve the commit ID.

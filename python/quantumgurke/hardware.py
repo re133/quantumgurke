@@ -46,7 +46,7 @@ def accelerators():
     for backend, binary in (("ROCm", "probe_hip"), ("CUDA", "probe_cuda")):
         path = Path(_native.__file__).with_name(binary + (".exe" if os.name == "nt" else ""))
         if not path.is_file():
-            results.append(dict(backend=backend, enabled=False, reason="Probe nicht mitgebaut"))
+            results.append(dict(backend=backend, enabled=False, reason="probe not included in this build"))
             continue
         try:
             proc = subprocess.run([str(path)], capture_output=True, text=True, timeout=10)
@@ -54,10 +54,10 @@ def accelerators():
                 raise RuntimeError(proc.stderr.strip()[:250] or f"Exit {proc.returncode}")
             devices = json.loads(proc.stdout)
             if not isinstance(devices, list) or not devices:
-                raise ValueError("Keine Geräte")
+                raise ValueError("No devices found")
             for dev in devices:
                 if not 0 <= dev["free"] <= dev["total"] or not dev["fp64_flops"] > 0:
-                    raise ValueError("Ungültige GPU-Daten")
+                    raise ValueError("Invalid GPU data")
                 dev["complex64"] = dense_limit(max(0, dev["free"] - GIB), 8)
             results.extend(dict(backend=backend, enabled=True, **device) for device in devices)
         except (OSError, RuntimeError, subprocess.TimeoutExpired, ValueError, KeyError, TypeError) as error:

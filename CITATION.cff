@@ -1,6 +1,7 @@
 cff-version: 1.2.0
 title: QuantumGurke
-message: "Bitte die verwendete Version oder den Git-Commit angeben."
+repository-code: "https://github.com/re133/quantumgurke"
+message: "Please cite the version or Git commit you used."
 authors:
   - name: QuantumGurke contributors
 license: Apache-2.0
