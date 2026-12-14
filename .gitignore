@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 *.json.tmp
 .cache/
+/dist/
+/.pytest_cache/
+/wheelhouse/
