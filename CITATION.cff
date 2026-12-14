@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+title: QuantumGurke
+message: "Bitte die verwendete Version oder den Git-Commit angeben."
+authors:
+  - name: QuantumGurke contributors
+license: Apache-2.0
+version: 0.1.0.dev0

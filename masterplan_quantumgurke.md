@@ -42,16 +42,20 @@ Alle inhaltlichen Korrekturen aus v2 gegenüber v1 gelten weiter (Abschnitt 11).
 
 ## 1. Plattformen und Hardware
 
+**Priorität ab 2026-12-14 (D-017):** Zuerst x86-64 unter Linux und Windows. ARM64, Apple Silicon
+und Raspberry Pi 5 folgen später. Bis dahin beziehen sich Abnahme, CI und Release-Gate auf die
+x86-64-Matrix. Die ARM-Zielwerte bleiben Planungswerte.
+
 ### 1.1 Mindestanforderungen (öffentlich)
-* **CPU:** 64 Bit. x86-64 mit SSE4.2 (praktisch alles ab ca. 2010) oder ARM64 (Raspberry Pi 4/5, Apple Silicon, ARM-Server).
+* **CPU:** 64 Bit. x86-64 mit SSE4.2 (praktisch alles ab ca. 2010). Später ARM64 (Raspberry Pi 4/5, Apple Silicon, ARM-Server).
 * **RAM:** ab 2 GB. Damit sind ca. 26 Qubits dicht möglich.
-* **OS:** Linux, Windows 10/11, macOS (Apple Silicon). Linux bekommt alle Extras (Hugepages, Pinning), die anderen laufen ohne.
+* **OS:** Linux, Windows 10/11. Später macOS (Apple Silicon). Linux bekommt alle Extras (Hugepages, Pinning), die anderen laufen ohne.
 * **Python:** ≥ 3.11 (3.10 ist seit Oktober 2026 End-of-Life).
 * **GPU:** optional. AMD per ROCm, NVIDIA per CUDA. Ohne GPU läuft alles auf der CPU.
 
 ### 1.2 Referenzgeräte für Tests
 * **Monster:** Ryzen 9 5900XT (16C/32T, Zen 3, 2 × 32 MB L3, AVX2), RX 9070 (gfx1201, 16 GB), 128 GB DDR4-3200 (4 Module, Dual-Channel, theoretisch 51,2 GB/s, realistisch ca. 40–45 GB/s), CachyOS.
-* **Gurke:** Raspberry Pi 5 (ARM64, NEON, wenig RAM, langsamer Speicher). Jedes Release muss hier laufen.
+* **Gurke:** Raspberry Pi 5 (ARM64, NEON, wenig RAM, langsamer Speicher). Messung und Abnahme mit der ARM-Portierung.
 * **Mittelklasse (emuliert):** Monster mit per cgroup/Container begrenztem RAM (2, 8, 16 GB) und `--device cpu`.
 
 ### 1.3 Hinweise zur Entwicklungsmaschine
@@ -266,7 +270,7 @@ quantumgurke/
 3. **Bekannte Ergebnisse:** Hidden Shift, Bernstein-Vazirani, QFT auf Basiszuständen, GHZ-Paritäten.
 4. **Kreuzvalidierung:** E-OOC vs. cotengra, E-PP vs. E-MPS, E-LM vs. Aer.
 5. **Zufällige Eingangszustände**, nicht nur |0…0⟩.
-6. **Plattform-Parität:** Dieselbe Testbibliothek auf x86-64 (mit und ohne AVX2), ARM64, Windows, macOS. Ergebnisse müssen innerhalb der Toleranz übereinstimmen.
+6. **Plattform-Parität:** Dieselbe Testbibliothek auf x86-64 (mit und ohne AVX2) unter Linux und Windows. Später ARM64 und macOS. Ergebnisse müssen innerhalb der Toleranz übereinstimmen.
 7. **Low-Memory-Tests:** Tests in Containern mit 2 / 4 / 8 GB Limit. Erwartet: Probe erkennt das Limit, Preflight lehnt zu große Läufe sauber ab, nichts wird vom OOM-Killer beendet.
 8. **Integrität bei Langläufen:** Norm pro Durchlauf, Checksumme pro Chunk, Abbruch bei Abweichung.
 
@@ -278,20 +282,20 @@ Strikt sequenziell. Eine Phase gilt erst als abgeschlossen, wenn ihre Abnahmekri
 
 ### Phase 0: Messen & Baselines
 * ROCm auf CachyOS verifizieren.
-* Messen auf Monster **und** Pi 5: Speicherbandbreite (STREAM), Kernel-Durchsatz; auf dem Monster zusätzlich H2D/D2H/bidirektional, maximal pinnbare Größe, SVD-Zeiten CPU vs. GPU, Effekt von CCD-Pinning.
+* Messen auf dem Monster (Pi 5 später): Speicherbandbreite (STREAM), Kernel-Durchsatz; auf dem Monster zusätzlich H2D/D2H/bidirektional, maximal pinnbare Größe, SVD-Zeiten CPU vs. GPU, Effekt von CCD-Pinning.
 * Referenzwerkzeuge auf der Testbibliothek laufen lassen: Stim, Qiskit Aer (statevector, matrix_product_state, extended_stabilizer), quimb + cotengra, PyZX, PauliPropagation.jl bzw. `pauli-prop`.
 * **Abnahme:** `HARDWARE_BASELINE.md` und `benchmarks/raw/baseline_*.json`, alles per Skript reproduzierbar.
 
 ### Phase 1: Fundament
 * Repo-Gerüst, Lizenz, scikit-build-core, nanobind, Highway, hwloc.
-* CI: Build und Tests auf Linux x86-64 und aarch64, Windows x86-64, macOS arm64. Wheels per cibuildwheel.
+* CI: Build und Tests auf Linux und Windows auf x86-64. Wheels per cibuildwheel.
 * QASM-Import über bestehende Parser, HQ-IR, Testbibliothek mit Generatoren (Clifford-Zufall, Hidden Shift, QAOA 1D/2D, Kicked Ising, QFT auf Produktzuständen, Random Circuits, jeweils mit Spiegelvariante), Oracle-Harness.
 * **Hardware-Probe, Budgets, Preflight, `qgurke doctor`** (Abschnitt 2).
 * **Abnahme:** Roundtrip QASM → IR → Aer identisch für alle Generatoren; `qgurke doctor` liefert auf allen CI-Plattformen und in den Low-Memory-Containern plausible Werte; Preflight lehnt einen absichtlich zu großen Lauf im 2-GB-Container sauber ab.
 
 ### Phase 2: E-SV (CPU) + Stim → **Release v0.1 "Gurke"**
 * Portabler CPU-Statevector, Stim-Anbindung, einfacher Router (Clifford → Stim, sonst E-SV), CLI `run` und `demo` (Bell, GHZ, Grover, QFT, Teleportation).
-* **Abnahme:** Fidelity gegen Aer complex128 ≥ 1 − 10⁻⁶ bis 28 Qubits (bzw. bis zum Budget) auf allen Plattformen; Durchsatz gegen Aer-CPU auf derselben Maschine dokumentiert; Pi 5 schafft sein Budget-Maximum ohne Absturz.
+* **Abnahme:** Fidelity gegen Aer complex128 ≥ 1 − 10⁻⁶ bis 28 Qubits (bzw. bis zum Budget) auf allen Plattformen; Durchsatz gegen Aer-CPU auf derselben Maschine dokumentiert. Der Pi-Budgettest folgt mit ARM64.
 
 ### Phase 3: GPU in-core → **v0.2**
 * HIP-Kernels für ROCm und CUDA, automatische Erkennung, Fallback auf CPU, Qiskit-Backend.
@@ -335,7 +339,7 @@ Strikt sequenziell. Eine Phase gilt erst als abgeschlossen, wenn ihre Abnahmekri
 ### Release-Gate (für jeden Tag)
 * CI grün auf allen Plattformen der Matrix.
 * Low-Memory-Tests grün (2 / 4 / 8 GB).
-* Pi 5 manuell getestet.
+* Ab ARM-Freigabe zusätzlich Pi 5 manuell getestet.
 * GPU-Tests lokal auf dem Monster grün (Skript `scripts/gpu_selftest.sh`).
 * README-Tabelle "Was geht auf meiner Hardware?" stimmt mit aktuellen Messungen überein.
 * CHANGELOG aktualisiert, Version nach SemVer.
@@ -346,7 +350,7 @@ Strikt sequenziell. Eine Phase gilt erst als abgeschlossen, wenn ihre Abnahmekri
 * Parser-Limits für QASM-Eingaben (Qubits, Gatter, Dateigröße), damit eine bösartige Datei nicht den Speicher sprengt. Preflight greift vor jeder Allokation.
 
 ### Distribution
-* PyPI: CPU-Wheels für Linux (x86-64, aarch64), Windows, macOS arm64.
+* PyPI: CPU-Wheels für Linux und Windows (x86-64). Später Linux aarch64 und macOS arm64.
 * GPU: Build aus dem Quellcode mit CMake-Flags (`-DQG_ROCM=ON`, `-DQG_CUDA=ON`) plus fertige Docker-Images für ROCm und CUDA. Eigene GPU-Wheels erst, wenn sich der Aufwand lohnt.
 * Lokaler Turbo-Build für die eigene Maschine: `-DQG_NATIVE=ON` (`-march=native`), nie für Releases.
 

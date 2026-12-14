@@ -487,8 +487,8 @@ def main() -> None:
                 parts += [s, ""]
     missing = []
     if "pi5" not in machines:
-        missing.append("**Raspberry Pi 5 nicht gemessen** – Phase 0 bleibt offen, bis "
-                       "`QG_MACHINE=pi5 scripts/phase0/run_phase0.sh` auf dem Pi gelaufen ist.")
+        missing.append("**Raspberry Pi 5** – auf die ARM-Portierung verschoben (D-017). "
+                       "`QG_MACHINE=pi5 scripts/phase0/run_phase0.sh` später auf dem Pi ausführen.")
     missing += ["BIOS-Einstellungen (PBO/Curve Optimizer, RAM-Takt und -Timings) sind ohne root nicht lesbar: "
                 "vom Nutzer nachzutragen.",
                 "CUDA/NVIDIA: kein Gerät vorhanden, nicht gemessen.",

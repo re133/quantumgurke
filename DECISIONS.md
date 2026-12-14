@@ -185,3 +185,42 @@ bestätigt sie auf 0–4 %. CPU-Bandbreite ~3 % höher: RMW mit 32 Threads 35,6 
 liegen innerhalb ±2 %. scipy-`gesvd` bei n = 2048 c64 braucht 36,9 statt 43,6 s. Der v3-Build ist beim
 generischen f32-Kernel für k = 1–2 erneut langsamer als SSE4.2 (30,8/26,3 gegen 33,7 GB/s). Alle qualitativen
 Schlüsse bleiben unverändert.
+
+## D-016 · Übernahme und Prüfung der Baseline (2026-12-14)
+**Entscheidung:** D-015 bleibt der maßgebliche Datensatz. Der Pi 5 ist derzeit nicht verfügbar.
+Die Abnahme von Phase 0 und damit der Start von Phase 1 warten auf die Messung am Gerät.
+
+**Prüfung:** Auf dem Monster wurde `refs_crosscheck` mit der vorhandenen Python-Umgebung separat
+wiederholt (`all_pass = true`, `skipped_tools = []`). Die Ausgabe lag in einem temporären Verzeichnis,
+weil `make_report.py` pro Suite jeweils die neueste Datei auswählt und sonst diesen Einzeltest mit dem
+vollständigen Lauf von D-015 vermischen würde. Die eingecheckten Rohdaten blieben unverändert.
+
+## D-017 · x86-64 hat Vorrang (2026-12-14)
+Auf Wunsch des Projektinhabers folgt ARM64 später. Das ersetzt die Sperre aus D-016. D-015 erfüllt
+die Phase-0-Abnahme für x86-64. Phase 1 beginnt mit Linux und Windows auf x86-64, einschließlich
+Tests mit wenig RAM. Pi-Messung, ARM-CI, macOS auf Apple Silicon und ARM-Wheels bleiben ausstehend.
+Die fehlenden BIOS-Details bleiben als unbekannt ausgewiesen. Stim bleibt für x86-64 wie geplant
+Pflichtabhängigkeit. D-013 wird vor der ARM-Portierung erneut geprüft.
+
+## D-018 · Speicherbudgets und Kalibrierung (2026-12-14)
+Für die Reserve zählt die kleinere Kapazität aus physischem RAM und cgroup-Limits. Für den
+verfügbaren Speicher zählt zusätzlich die kleinste Restkapazität aller sichtbaren Elterngruppen.
+Andernfalls könnte die Reserve des Hosts größer als der komplette Container sein. Die Schätzung
+für dichte Zustände zählt den Vektor. Zusätzliche Arbeitspuffer sind beim Bau der Engine einzurechnen.
+Die Zeit pro Durchlauf basiert auf dem gemessenen CPU-Durchsatz eines einzelnen Threads für ein
+Hadamard-Gatter auf Qubit 0. Die Threadwahl für Phase 2 bleibt offen (D-012).
+Die Angaben für spätere Engines dienen der Planung. MPS nimmt 16 N χ² Byte plus 256 χ² Byte
+Arbeitsbereich an, Pauli-Propagation 80 Byte pro Term einschließlich Tabellenreserve bis
+127 Qubits und die Frame-Tabelle 96 Byte pro Eintrag. Diese Annahmen vor Nutzung für eine
+Laufentscheidung an den jeweiligen Implementierungen messen. Das GPU-Budget hält vorläufig
+1 GiB VRAM frei. Die GPU-Probe läuft isoliert und zählt die Operationen ihres eigenen Rechenkernels.
+
+## D-019 · Schnittstellen und Portabilität (2026-12-14)
+Die HQ-IR speichert gebundene unitäre Gatter, Indizes und globale Phase. Die vorhandenen Generatoren
+bleiben die Referenz für Phase 0. Die Phase-1-Tests ergänzen für jede Basisschaltung eine Spiegelung
+und vergleichen beide QASM-Versionen über Aer complex128. Die QASM-3-Ausgabe von Qiskit definiert
+CCZ und RZZ als Makros. Nur die bekannten Zerlegungen sind zugelassen.
+Der C++20-Build verwendet nanobind mit Stable ABI ab CPython 3.12. Sind hwloc oder Highway beim
+Build nicht verfügbar, liefern psutil und NumPy die Grunddaten. Die GPU-Prüfprogramme sind optionale
+Quellbuilds. Die Speicherprüfung reserviert keinen Zustand. Allokation und Berühren aller Seiten
+gehören unmittelbar vor die spätere Simulation in Phase 2.

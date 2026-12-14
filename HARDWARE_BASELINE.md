@@ -415,7 +415,7 @@ Jeder Fall im eigenen Prozess, Timeout 900 s. Zeit = Kernzeit des Werkzeugs, Wan
 
 ## Offene Punkte
 
-* **Raspberry Pi 5 nicht gemessen** – Phase 0 bleibt offen, bis `QG_MACHINE=pi5 scripts/phase0/run_phase0.sh` auf dem Pi gelaufen ist.
+* **Raspberry Pi 5** – auf die ARM-Portierung verschoben (D-017). `QG_MACHINE=pi5 scripts/phase0/run_phase0.sh` später auf dem Pi ausführen.
 * BIOS-Einstellungen (PBO/Curve Optimizer, RAM-Takt und -Timings) sind ohne root nicht lesbar: vom Nutzer nachzutragen.
 * CUDA/NVIDIA: kein Gerät vorhanden, nicht gemessen.
 * PauliPropagation.jl: Julia nicht installiert, nur IBM `pauli-prop` als Baseline.
