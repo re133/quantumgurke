@@ -1,44 +1,44 @@
 # HARDWARE_BASELINE
 
-> **Generiert** von `scripts/phase0/make_report.py` ausschließlich aus `benchmarks/raw/baseline_*.json`. Nicht von Hand bearbeiten, sondern neu messen (`scripts/phase0/run_phase0.sh`) und neu generieren. Mit *abgeleitet* markierte Werte sind aus Messwerten berechnet, nicht selbst gemessen.
+> **Generated** by `scripts/phase0/make_report.py` from `benchmarks/raw/baseline_*.json`. Run `scripts/phase0/run_phase0.sh` to repeat the measurements and regenerate the report. Values marked *derived* are calculated from measurements.
 
-## Maschine `monster`
+## Machine `monster`
 
 ### System
 
-* **CPU:** AMD Ryzen 9 5900XT 16-Core Processor · 32 logische CPUs · SIMD: sse4_2, avx, avx2, fma
-* **L3-Domänen (sysfs):** CPUs 0-7,16-23 (32768K); CPUs 8-15,24-31 (32768K)
-* **Takt:** Governor `performance`, Treiber `amd-pstate-epp`, Boost `1`, amd_pstate `active`
-* **RAM:** 125.7 GiB gesamt, 120.2 GiB verfügbar beim Lauf, Swap 125.7 GiB; cgroup memory.max `max`; RLIMIT_MEMLOCK [8388608, 8388608]
+* **CPU:** AMD Ryzen 9 5900XT 16-Core Processor · 32 logical CPUs · SIMD: sse4_2, avx, avx2, fma
+* **L3 domains (sysfs):** CPUs 0-7,16-23 (32768K); CPUs 8-15,24-31 (32768K)
+* **Clock:** Governor `performance`, driver `amd-pstate-epp`, Boost `1`, amd_pstate `active`
+* **RAM:** 125.7 GiB total, 120.2 GiB available during the run, Swap 125.7 GiB; cgroup memory.max `max`; RLIMIT_MEMLOCK [8388608, 8388608]
 * **THP:** `[always] madvise never` · defrag `always defer [defer+madvise] madvise never`
 * **OS/Kernel:** NAME="CachyOS Linux", PRETTY_NAME="CachyOS" · 7.3.8-1-cachyos · Python 3.14.10
 * **Board/BIOS:** Micro-Star International Co., Ltd. MAG B550 TOMAHAWK (MS-7C91) · BIOS A.J0 (09/05/2025)
-* **BIOS-Einstellungen (PBO/Curve Optimizer, RAM-Takt/Timings):** not recorded, user to supply
-* **ROCm:** 10.2.0 · HIP 7.17.0-0000000 · ttm.pages_limit 16476556 Seiten (= 62.9 GiB)
-* **CUDA:** nicht vorhanden
+* **BIOS settings (PBO/Curve Optimizer, RAM frequency and timings)** not recorded, user to supply
+* **ROCm:** 10.2.0 · HIP 7.17.0-0000000 · ttm.pages_limit 16476556 pages (= 62.9 GiB)
+* **CUDA:** absent
 * **Compiler:** c++ (GCC) 16.2.1 20261122 · cmake version 4.5.1
-* **hwloc:** hwloc-info 2.16.0 · L3-CPU-Mengen (Quelle: hwloc-calc): [[0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23], [8, 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30, 31]]
+* **hwloc:** hwloc-info 2.16.0 · L3 CPU sets (from hwloc-calc): [[0, 1, 2, 3, 4, 5, 6, 7, 16, 17, 18, 19, 20, 21, 22, 23], [8, 9, 10, 11, 12, 13, 14, 15, 24, 25, 26, 27, 28, 29, 30, 31]]
 
-### Speicherbandbreite (STREAM-artig, alle Threads, ohne Write-Allocate gezählt)
+### Memory bandwidth (STREAM-style, all threads, excluding write allocation)
 
-Arrays: 1024 MiB je Array, GB/s Median (Best) über 10 Wiederholungen.
+Arrays: 1024 MiB per array, median (best) GB/s over 10 runs.
 
-| Build | SIMD | Threads | copy | scale | add | triad | rmw (in-place) | read | validiert |
+| Build | SIMD | Threads | copy | scale | add | triad | rmw (in-place) | read | validated |
 |---|---|---|---|---|---|---|---|---|---|
-| base | sse4.2 | 32 | 23.9 (23.9) | 23.6 (23.6) | 26.8 (26.8) | 26.9 (26.9) | 35.6 (35.6) | 37.0 (37.1) | ja |
-| v3 | avx2_fma | 32 | 24.1 (24.1) | 23.7 (23.7) | 26.8 (26.8) | 26.9 (26.9) | 35.5 (35.6) | 37.4 (37.8) | ja |
-| native | avx2_fma | 32 | 24.1 (24.1) | 23.7 (23.8) | 26.8 (26.9) | 26.9 (26.9) | 35.6 (35.6) | 37.0 (37.1) | ja |
+| base | sse4.2 | 32 | 23.9 (23.9) | 23.6 (23.6) | 26.8 (26.8) | 26.9 (26.9) | 35.6 (35.6) | 37.0 (37.1) | yes |
+| v3 | avx2_fma | 32 | 24.1 (24.1) | 23.7 (23.7) | 26.8 (26.8) | 26.9 (26.9) | 35.5 (35.6) | 37.4 (37.8) | yes |
+| native | avx2_fma | 32 | 24.1 (24.1) | 23.7 (23.8) | 26.8 (26.9) | 26.9 (26.9) | 35.6 (35.6) | 37.0 (37.1) | yes |
 
-**Unabhängige Gegenprobe:**
+**Independent cross-check:**
 
-* McCalpin-STREAM: übersprungen. `/usr/bin/stream` ist not McCalpin STREAM (first line: Version: ImageMagick 7.1.2-37 Q16-HDRI x86_64 184dd4e82:20261206 https://imagema).
-* 1 Thread, 1024 MiB: `numpy.copyto` (memcpy, Non-Temporal-Stores) **42.2 GB/s**, mem_bw-Kopie (normale Stores, ohne Write-Allocate gezählt) **27.1 GB/s**, mit Write-Allocate (×1,5) *abgeleitet* 40.7 GB/s echter Bus-Traffic.
+* McCalpin-STREAM: skipped. `/usr/bin/stream` is not McCalpin STREAM (first line: Version: ImageMagick 7.1.2-37 Q16-HDRI x86_64 184dd4e82:20261206 https://imagema).
+* 1 thread, 1024 MiB: `numpy.copyto` (memcpy, non-temporal stores) **42.2 GB/s**, mem_bw copy (regular stores, excluding write allocation) **27.1 GB/s**, including write allocation (×1.5) *derived* 40.7 GB/s estimated bus traffic.
 
-### Thread-Platzierung (L3/CCD-Pinning)
+### Thread placement (L3/CCD pinning)
 
-Build `native`; Gatter-Kernels complex64 bei 30 Qubits (1q auf Qubit 16, dichtes 4-Qubit-Gatter auf Qubits 0–3), effektive GB/s = 2 × Zustandsgröße / Zeit.
+Build `native`; complex64 gate kernels with 30 qubits (1q on qubit 16, dense 4-qubit gate on qubits 0–3), effective GB/s = 2 × state size / time.
 
-| Platzierung | Threads | CPUs (tatsächlich) | triad GB/s | rmw GB/s | 1q eff. GB/s | 4q dicht eff. GB/s |
+| Placement | Threads | CPUs (observed) | triad GB/s | rmw GB/s | 1q eff. GB/s | 4q dense eff. GB/s |
 |---|---|---|---|---|---|---|
 | all_pus_unbound | 32 | 0-31 | 26.9 (26.9) | 35.5 (35.6) | 34.4 | 30.9 |
 | all_pus_close | 32 | 0-31 | 26.9 (26.9) | 35.6 (35.7) | 34.4 | 31.5 |
@@ -47,7 +47,7 @@ Build `native`; Gatter-Kernels complex64 bei 30 Qubits (1q auf Qubit 16, dichtes
 | one_l3_all_pus | 16 | 0-7,16-23 | 25.7 (25.7) | 35.5 (35.5) | 34.3 | 20 |
 | same_count_split_over_l3 | 8 | 0-3,8-11 | 28.5 (28.6) | 38.6 (38.9) | 36.6 | 16.2 |
 
-**Skalierung** (ein Thread pro Kern, abwechselnd über die L3-Domänen verteilt):
+**Scaling** (one thread per core, alternating between L3 domains):
 
 | Threads | CPUs | triad | rmw | read |
 |---|---|---|---|---|
@@ -57,13 +57,13 @@ Build `native`; Gatter-Kernels complex64 bei 30 Qubits (1q auf Qubit 16, dichtes
 | 8 | 0-3,8-11 | 28.5 (28.5) | 38.6 (38.9) | 41.0 (41.4) |
 | 16 | 0-15 | 27.5 (27.5) | 37.1 (37.1) | 39.8 (39.9) |
 
-### Gatter-Kernels CPU (naive Phase-0-Kernels, keine E-SV-Leistung)
+### CPU gate kernels (Phase 0 microbenchmarks, before E-SV)
 
-Effektive GB/s = 2 × Zustandsgröße / Zeit pro Durchlauf (Median über 5). Verifiziert gegen eine naive double-Referenz auf 16 Qubits (max |Δ|).
+Effective GB/s = 2 × state size / time per pass (median of 5). Checked against a simple double-precision reference on 16 qubits (max |Δ|).
 
-**Build `base` (sse4.2), f32, 30 Qubits (8 GiB), 32 Threads** · Norm-Drift nach allen Durchläufen: 1.1e-06
+**Build `base` (sse4.2), f32, 30 qubits (8 GiB), 32 threads** · Norm drift after all passes: 1.1e-06
 
-| Art | k | Ziel-Qubits | Median s | eff. GB/s | GFLOP/s | Verify max|Δ| |
+| Kind | k | Target qubits | Median s | eff. GB/s | GFLOP/s | Max abs. error |
 |---|---|---|---|---|---|---|
 | 1q | 1 | 0 | 0.496 | 34.6 | 34.6 | 2.12e-07 |
 | 1q | 1 | 1 | 0.495 | 34.7 | 34.7 | 1.97e-07 |
@@ -87,9 +87,9 @@ Effektive GB/s = 2 × Zustandsgröße / Zeit pro Durchlauf (Median über 5). Ver
 | kq | 5 | 0,1,2,3,4 | 0.774 | 22.2 | 355 | 3.06e-07 |
 | kq | 5 | 25,26,27,28,29 | 0.99 | 17.4 | 278 | 2.81e-07 |
 
-**Build `base` (sse4.2), f64, 29 Qubits (8 GiB), 32 Threads** · Norm-Drift nach allen Durchläufen: 7.8e-15
+**Build `base` (sse4.2), f64, 29 qubits (8 GiB), 32 threads** · Norm drift after all passes: 7.8e-15
 
-| Art | k | Ziel-Qubits | Median s | eff. GB/s | GFLOP/s | Verify max|Δ| |
+| Kind | k | Target qubits | Median s | eff. GB/s | GFLOP/s | Max abs. error |
 |---|---|---|---|---|---|---|
 | 1q | 1 | 0 | 0.495 | 34.7 | 17.4 | 3.14e-16 |
 | 1q | 1 | 1 | 0.494 | 34.8 | 17.4 | 3.14e-16 |
@@ -113,9 +113,9 @@ Effektive GB/s = 2 × Zustandsgröße / Zeit pro Durchlauf (Median über 5). Ver
 | kq | 5 | 0,1,2,3,4 | 0.667 | 25.8 | 206 | 1.33e-15 |
 | kq | 5 | 24,25,26,27,28 | 0.83 | 20.7 | 166 | 1.33e-15 |
 
-**Build `v3` (avx2_fma), f32, 30 Qubits (8 GiB), 32 Threads** · Norm-Drift nach allen Durchläufen: 1.1e-06
+**Build `v3` (avx2_fma), f32, 30 qubits (8 GiB), 32 threads** · Norm drift after all passes: 1.1e-06
 
-| Art | k | Ziel-Qubits | Median s | eff. GB/s | GFLOP/s | Verify max|Δ| |
+| Kind | k | Target qubits | Median s | eff. GB/s | GFLOP/s | Max abs. error |
 |---|---|---|---|---|---|---|
 | 1q | 1 | 0 | 0.494 | 34.8 | 34.8 | 1.98e-07 |
 | 1q | 1 | 1 | 0.494 | 34.8 | 34.8 | 1.90e-07 |
@@ -139,9 +139,9 @@ Effektive GB/s = 2 × Zustandsgröße / Zeit pro Durchlauf (Median über 5). Ver
 | kq | 5 | 0,1,2,3,4 | 0.677 | 25.4 | 406 | 3.31e-07 |
 | kq | 5 | 25,26,27,28,29 | 0.887 | 19.4 | 310 | 3.43e-07 |
 
-**Build `v3` (avx2_fma), f64, 29 Qubits (8 GiB), 32 Threads** · Norm-Drift nach allen Durchläufen: 8.9e-15
+**Build `v3` (avx2_fma), f64, 29 qubits (8 GiB), 32 threads** · Norm drift after all passes: 8.9e-15
 
-| Art | k | Ziel-Qubits | Median s | eff. GB/s | GFLOP/s | Verify max|Δ| |
+| Kind | k | Target qubits | Median s | eff. GB/s | GFLOP/s | Max abs. error |
 |---|---|---|---|---|---|---|
 | 1q | 1 | 0 | 0.495 | 34.7 | 17.4 | 3.14e-16 |
 | 1q | 1 | 1 | 0.494 | 34.8 | 17.4 | 3.14e-16 |
@@ -165,36 +165,38 @@ Effektive GB/s = 2 × Zustandsgröße / Zeit pro Durchlauf (Median über 5). Ver
 | kq | 5 | 0,1,2,3,4 | 0.519 | 33.1 | 265 | 1.12e-15 |
 | kq | 5 | 24,25,26,27,28 | 0.68 | 25.3 | 202 | 1.11e-15 |
 
-### Abgeleitet: Budget und Zeit pro Zustandsdurchlauf
+### Derived memory budget and time per statevector pass
 
-*Abgeleitet* aus der besten gemessenen in-place-RMW-Bandbreite 43.7 GB/s (Median; 2 Threads, Skalierungsreihe); mit allen Threads 35.6 GB/s, also ×1.23 länger und MemAvailable beim Lauf. Budget nach Masterplan 2.2: min(MemAvailable, cgroup) − max(1 GiB, 15 % RAM) = 120.2 GiB − 18.9 GiB = **101.3 GiB** → dicht complex64 N_max = **33**, complex128 N_max = **32**. Zeit pro Durchlauf = 2 × Zustandsgröße / Bandbreite: Ein Durchlauf wird auf dieser Maschine nicht schneller als die gemessene Bestrate.
+*Derived* from the best measured in-place RMW rate of 43.7 GB/s (median, 2 threads, scaling series). Using all threads gave 35.6 GB/s, or 1.23× the time per pass.
 
-| N | complex64 | s/Durchlauf | im Budget | complex128 | s/Durchlauf | im Budget |
+Budget at measurement time (section 2.2) = min(MemAvailable, cgroup) − max(1 GiB, 15% RAM) = 120.2 GiB − 18.9 GiB = **101.3 GiB** → dense complex64 N_max = **33**, complex128 N_max = **32**. Time per pass = 2 × state size / bandwidth. This estimate assumes the best measured rate.
+
+| N | complex64 | s/pass | fits | complex128 | s/pass | fits |
 |---|---|---|---|---|---|---|
-| 26 | 0.5 GiB | 0.0245 | ja | 1.0 GiB | 0.0491 | ja |
-| 27 | 1.0 GiB | 0.0491 | ja | 2.0 GiB | 0.0982 | ja |
-| 28 | 2.0 GiB | 0.0982 | ja | 4.0 GiB | 0.196 | ja |
-| 29 | 4.0 GiB | 0.196 | ja | 8.0 GiB | 0.393 | ja |
-| 30 | 8.0 GiB | 0.393 | ja | 16.0 GiB | 0.785 | ja |
-| 31 | 16.0 GiB | 0.785 | ja | 32.0 GiB | 1.57 | ja |
-| 32 | 32.0 GiB | 1.57 | ja | 64.0 GiB | 3.14 | ja |
-| 33 | 64.0 GiB | 3.14 | ja | 128.0 GiB | 6.28 | nein |
-| 34 | 128.0 GiB | 6.28 | nein | 256.0 GiB | 12.6 | nein |
-| 35 | 256.0 GiB | 12.6 | nein | 512.0 GiB | 25.1 | nein |
+| 26 | 0.5 GiB | 0.0245 | yes | 1.0 GiB | 0.0491 | yes |
+| 27 | 1.0 GiB | 0.0491 | yes | 2.0 GiB | 0.0982 | yes |
+| 28 | 2.0 GiB | 0.0982 | yes | 4.0 GiB | 0.196 | yes |
+| 29 | 4.0 GiB | 0.196 | yes | 8.0 GiB | 0.393 | yes |
+| 30 | 8.0 GiB | 0.393 | yes | 16.0 GiB | 0.785 | yes |
+| 31 | 16.0 GiB | 0.785 | yes | 32.0 GiB | 1.57 | yes |
+| 32 | 32.0 GiB | 1.57 | yes | 64.0 GiB | 3.14 | yes |
+| 33 | 64.0 GiB | 3.14 | yes | 128.0 GiB | 6.28 | no |
+| 34 | 128.0 GiB | 6.28 | no | 256.0 GiB | 12.6 | no |
+| 35 | 256.0 GiB | 12.6 | no | 512.0 GiB | 25.1 | no |
 
-### ROCm-Verifikation
+### ROCm verification
 
-* **Gerät:** AMD Radeon RX 9070 (gfx1201), 15.9 GiB VRAM, 15.9 GiB frei, multiProcessorCount 28, HIP-Runtime 71700000
-* **Smoke-Kernel:** 1048576 Elemente, 0 Abweichungen
-* **rocBLAS sgemm** n=4096: 12.05 TFLOP/s, max. rel. Fehler gegen Host 8.6e-08
-* **rocBLAS dgemm** n=4096: 0.652 TFLOP/s, max. rel. Fehler 1.7e-16 → **FP32:FP64 ≈ 18:1**
-* **rocSOLVER cgesvd** n=256 gegen System-LAPACK (MKL, siehe Build-Info): status 0, info 0, max |Δσ|/σ_max = 2.6e-05
+* **Device:** AMD Radeon RX 9070 (gfx1201), 15.9 GiB VRAM, 15.9 GiB free, multiProcessorCount 28, HIP-Runtime 71700000
+* **Smoke kernel:** 1048576 elements, 0 mismatches
+* **rocBLAS sgemm** n=4096: 12.05 TFLOP/s, max. rel. error vs. host 8.6e-08
+* **rocBLAS dgemm** n=4096: 0.652 TFLOP/s, max. rel. error 1.7e-16 → **FP32:FP64 ≈ 18:1**
+* **rocSOLVER cgesvd** n=256 vs. system LAPACK (MKL, see build info): status 0, info 0, max |Δσ|/σ_max = 2.6e-05
 
 ### Host ↔ GPU
 
-GB/s Median über 5; bidirektional = Summe beider Richtungen (zwei Streams gleichzeitig).
+Median GB/s over 5 runs. Bidirectional throughput combines both directions (two concurrent streams).
 
-| Host-Speicher | MiB | H2D | D2H | bidirektional |
+| host memory | MiB | H2D | D2H | bidirectional |
 |---|---|---|---|---|
 | pageable | 64 | 28.2 | 27.9 | – |
 | pinned | 64 | 28.2 | 28.0 | 40.8 |
@@ -209,13 +211,13 @@ GB/s Median über 5; bidirektional = Summe beider Richtungen (zwei Streams gleic
 | pinned | 4096 | 28.5 | 28.2 | 40.0 |
 | registered | 4096 | 28.5 | 28.2 | 40.0 |
 
-**VRAM-Kopie (D2D, 1 GiB):** 474 GB/s (Lesen + Schreiben)
+**VRAM copy (D2D, 1 GiB):** 474 GB/s (read + write)
 
-### Gatter-Kernels GPU (naive Phase-0-Kernels)
+### GPU gate kernels (Phase 0 microbenchmarks)
 
-Zustand in VRAM, Größe aus freiem VRAM × 0.6; verifiziert gegen die double-Referenz auf 16 Qubits.
+State in VRAM, size = free VRAM × 0.6. Checked against the double-precision reference on 16 qubits.
 
-| Präzision | N | Art | k | Ziele | Median s | eff. GB/s | GFLOP/s | Verify max|Δ| |
+| Precision | N | Kind | k | Targets | Median s | eff. GB/s | GFLOP/s | Max abs. error |
 |---|---|---|---|---|---|---|---|---|
 | f32 | 30 | 1q | 1 | 0 | 0.029 | 592 | 592 | 1.90e-07 |
 | f32 | 30 | 1q | 1 | 1 | 0.029 | 592 | 592 | 2.16e-07 |
@@ -254,11 +256,11 @@ Zustand in VRAM, Größe aus freiem VRAM × 0.6; verifiziert gegen die double-Re
 | f64 | 29 | kq | 5 | 0,1,2,3,4 | 0.366 | 46.9 | 375 | 8.95e-16 |
 | f64 | 29 | kq | 5 | 24,25,26,27,28 | 0.332 | 51.8 | 414 | 8.01e-16 |
 
-### SVD: CPU vs. GPU (Sekunden, Median; quadratische Zufallsmatrix, dünne U/Vᴴ)
+### SVD: CPU vs. GPU (median seconds, square random matrix, thin U/Vᴴ)
 
-Bibliotheken: FindLAPACK = `/opt/intel/oneapi/mkl/latest/lib/libmkl_intel_lp64.so`; System = `/usr/lib/liblapack.so`; scipy = openblas 0.3.34.237.2 (32 Threads), openblas 0.3.31.dev (32 Threads). rocSOLVER-Zeit ohne Transfers (Matrix liegt im VRAM).
+Libraries: FindLAPACK = `/opt/intel/oneapi/mkl/latest/lib/libmkl_intel_lp64.so`; System = `/usr/lib/liblapack.so`; scipy = openblas 0.3.34.237.2 (32 threads), openblas 0.3.31.dev (32 threads). rocSOLVER timings exclude transfers. The matrix resides in VRAM.
 
-| n | Typ | FindLAPACK gesdd | FindLAPACK gesvd | System gesdd | System gesvd | rocSOLVER gesvd | rocSOLVER gesvdj | scipy gesdd | scipy gesvd |
+| n | Type | FindLAPACK gesdd | FindLAPACK gesvd | System gesdd | System gesvd | rocSOLVER gesvd | rocSOLVER gesvdj | scipy gesdd | scipy gesvd |
 |---|---|---|---|---|---|---|---|---|---|
 | 128 | c128 | 0.00295 | 0.00388 | 0.00698 | 0.0119 | 0.0778 | 0.0229 | 0.00593 | 0.0193 |
 | 128 | c64 | 0.00194 | 0.00258 | 0.00856 | 0.0141 | 0.0481 | 0.0101 | 0.00295 | 0.0124 |
@@ -271,9 +273,9 @@ Bibliotheken: FindLAPACK = `/opt/intel/oneapi/mkl/latest/lib/libmkl_intel_lp64.s
 | 2048 | c128 | 1.89 | 3.46 | – | – | 11.1 | 14.8 | 2.69 | 77.5 |
 | 2048 | c64 | 0.916 | 1.68 | – | – | 5.53 | 1.52 | 1.27 | 36.9 |
 
-Rekonstruktionsfehler ‖A − UΣVᴴ‖/‖A‖ bei n = 512:
+Reconstruction error ‖A − UΣVᴴ‖/‖A‖ at n = 512:
 
-| Quelle | Typ | Routine | rel. Fehler |
+| Source | Type | Routine | rel. error |
 |---|---|---|---|
 | FindLAPACK | c64 | gesdd | 1.71e-06 |
 | FindLAPACK | c128 | gesdd | 3.27e-15 |
@@ -288,57 +290,57 @@ Rekonstruktionsfehler ‖A − UΣVᴴ‖/‖A‖ bei n = 512:
 | rocSOLVER | c64 | gesvdj | 1.18e-04 |
 | rocSOLVER | c128 | gesvdj | 1.82e-13 |
 
-### Maximal pinnbarer Host-Speicher
+### Host memory registration limits
 
-Reserve 16.0 GiB, RLIMIT_MEMLOCK [8388608, 8388608]; ein Prozess pro Größe, Abbruch beim ersten Fehlschlag.
+Reserve 16.0 GiB, RLIMIT_MEMLOCK [8388608, 8388608]; one process per size, stop at the first failure.
 
-**register** – größte erfolgreiche Größe: **96.0 GiB**
+**register** largest successful allocation **96.0 GiB**
 
-| GiB | ok | Pin-Zeit s | H2D letzte GiB GB/s | wirklich festgehalten? | Meldung |
+| GiB | ok | Pin time s | H2D last GiB GB/s | pinning counters | Message |
 |---|---|---|---|---|---|
-| 1 | ja | 0.0207 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 2 | ja | 0.0303 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 4 | ja | 0.0483 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 8 | ja | 0.085 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 16 | ja | 0.157 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 32 | ja | 0.302 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 48 | ja | 0.447 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 56 | ja | 0.521 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 60 | ja | 0.554 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 62 | ja | 0.575 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 64 | ja | 0.59 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 72 | ja | 0.667 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 80 | ja | 0.754 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 96 | ja | 0.877 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 1 | yes | 0.0207 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 2 | yes | 0.0303 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 4 | yes | 0.0483 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 8 | yes | 0.085 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 16 | yes | 0.157 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 32 | yes | 0.302 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 48 | yes | 0.447 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 56 | yes | 0.521 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 60 | yes | 0.554 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 62 | yes | 0.575 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 64 | yes | 0.59 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 72 | yes | 0.667 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 80 | yes | 0.754 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 96 | yes | 0.877 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
 
-**hostmalloc** – größte erfolgreiche Größe: **96.0 GiB**
+**hostmalloc** largest successful allocation **96.0 GiB**
 
-| GiB | ok | Pin-Zeit s | H2D letzte GiB GB/s | wirklich festgehalten? | Meldung |
+| GiB | ok | Pin time s | H2D last GiB GB/s | pinning counters | Message |
 |---|---|---|---|---|---|
-| 1 | ja | 0.133 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 2 | ja | 0.252 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 4 | ja | 0.491 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 8 | ja | 0.971 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 16 | ja | 1.93 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 32 | ja | 3.93 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 48 | ja | 5.75 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 56 | ja | 6.73 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 60 | ja | 7.21 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 62 | ja | 7.45 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 64 | ja | 7.67 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 72 | ja | 8.66 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 80 | ja | 9.61 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
-| 96 | ja | 11.5 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 1 | yes | 0.133 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 2 | yes | 0.252 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 4 | yes | 0.491 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 8 | yes | 0.971 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 16 | yes | 1.93 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 32 | yes | 3.93 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 48 | yes | 5.75 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 56 | yes | 6.73 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 60 | yes | 7.21 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 62 | yes | 7.45 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 64 | yes | 7.67 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 72 | yes | 8.66 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 80 | yes | 9.61 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
+| 96 | yes | 11.5 | 28.5 | VmPin 0 kB, Unevictable +0 kB | no error |
 
-### Referenzwerkzeuge: Kreuzvalidierung (12 Qubits, Oracle Aer statevector complex128)
+### Reference tool cross-checks (12 qubits, Oracle Aer statevector complex128)
 
-Versionen: numpy 2.5.5, scipy 1.18.1, stim 1.16.0, qiskit 2.6.3, qiskit-aer 0.18.4, quimb 1.16.0, cotengra 0.8.4, pyzx 0.10.9, pauli-prop 0.2.1
+Versions: numpy 2.5.5, scipy 1.18.1, stim 1.16.0, qiskit 2.6.3, qiskit-aer 0.18.4, quimb 1.16.0, cotengra 0.8.4, pyzx 0.10.9, pauli-prop 0.2.1
 
-**Gesamt: alle bestanden** · Bit-Reihenfolge: wie erwartet ({'aer_index_of_q0': 1, 'quimb_dense_index_of_q0': 4, 'stim_little_index_of_q0': 1, 'pyzx_matrix_col0_index_of_q0': 4, 'expected': {'aer_index_of_q0': 1, 'quimb_dense_index_of_q0': 4, 'stim_little_index_of_q0': 1, 'pyzx_matrix_col0_index_of_q0': 4}, 'pass': True})
+**Overall: all passed** · Bit order: as expected ({'aer_index_of_q0': 1, 'quimb_dense_index_of_q0': 4, 'stim_little_index_of_q0': 1, 'pyzx_matrix_col0_index_of_q0': 4, 'expected': {'aer_index_of_q0': 1, 'quimb_dense_index_of_q0': 4, 'stim_little_index_of_q0': 1, 'pyzx_matrix_col0_index_of_q0': 4}, 'pass': True})
 
-Zellen: Infidelity / max |Δψ|, global-phasen-genau verglichen. Bestanden heißt: Infidelity ≤ 1e-12 und max |Δψ| ≤ 1e-10 (Aer MPS: ≤ 1e-07, DECISIONS D-008). Aer single und Stim werden nur über die Infidelity (≤ 1e-06) beurteilt. Stim rechnet im Stabilizer-Formalismus ohne globale Phase, daher ist dort ein großes max |Δψ| bei Infidelity 0 erwartet.
+Cells show infidelity / max |Δψ|, including global phase. Passing requires infidelity ≤ 1e-12 and max |Δψ| ≤ 1e-10 (Aer MPS: ≤ 1e-07, DECISIONS D-008). Aer single and Stim use only the infidelity threshold (≤ 1e-06) for validation. Stim ignores global phase, so max |Δψ| can be large even when infidelity is 0.
 
-| Fall | Gatter | Qiskit SV | quimb | Aer MPS | Aer single | Stim (c64) | bekannte Antwort |
+| Case | Gates | Qiskit SV | quimb | Aer MPS | Aer single | Stim (c64) | known answer |
 |---|---|---|---|---|---|---|---|
 | clifford_random_n12_d8_seed1 | 131 | 2e-16 / 5e-17 ✔ | 1e-16 / 9e-16 ✔ | 0e+00 / 2e-14 ✔ | 0e+00 / 4e-09 ✔ | 0e+00 / 9e-02 ✔ | – |
 | hidden_shift_n12_ccz0_seed2 | 68 | 0e+00 / 3e-15 ✔ | 0e+00 / 7e-15 ✔ | 0e+00 / 3e-15 ✔ | 0e+00 / 1e-07 ✔ | 0e+00 / 1e-15 ✔ | ✔ p = 1 − 2e-16, Stim 64/64 |
@@ -352,18 +354,18 @@ Zellen: Infidelity / max |Δψ|, global-phasen-genau verglichen. Bestanden heiß
 | qft_product_mirror_n12_seed6 | 216 | 0e+00 / 3e-15 ✔ | 0e+00 / 5e-14 ✔ | 0e+00 / 3e-10 ✔ | 2e-13 / 1e-06 ✔ | – | ✔ p = 1 − 2e-16 |
 | random_brickwork_mirror_n12_d8_seed7 | 280 | 0e+00 / 3e-16 ✔ | 0e+00 / 2e-14 ✔ | 0e+00 / 3e-11 ✔ | 3e-13 / 2e-07 ✔ | – | ✔ p = 1 − 0e+00 |
 
-**pauli-prop ohne Trunkierung vs. Statevector:** kicked_ising_1d_n12_steps5_th0.3 [('Z', [6])]: |Δ| = 4.6e-15 (16796 Terme); qaoa_1d_n12_p2_seed4 [('ZZ', [5, 6])]: |Δ| = 1.7e-17 (43 Terme)
-**Aer extended_stabilizer** hidden_shift_n8_ccz2_seed11: 5/5 Shots = bekannte Antwort, 11.9 s
-**PyZX** hidden_shift_n8_ccz2_seed11: Übersetzung max |Δ| = 4.0e-16, T-Count 28 → 16, Äquivalenz geprüft: True
+**pauli-prop without truncation vs. statevector:** kicked_ising_1d_n12_steps5_th0.3 [('Z', [6])]: |Δ| = 4.6e-15 (16796 terms); qaoa_1d_n12_p2_seed4 [('ZZ', [5, 6])]: |Δ| = 1.7e-17 (43 terms)
+**Aer extended_stabilizer** hidden_shift_n8_ccz2_seed11: 5/5 shots = known answer, 11.9 s
+**PyZX** hidden_shift_n8_ccz2_seed11: translation max |Δ| = 4.0e-16, T-Count 28 → 16, equivalence check: True
 
-### Referenzwerkzeuge: Baselines auf dieser Maschine
+### Reference tool baselines on this machine
 
-Jeder Fall im eigenen Prozess, Timeout 900 s. Zeit = Kernzeit des Werkzeugs, Wand = inkl. Python-Start und Import.
+Each case runs in its own process with a timeout of 900 s. Tool time excludes startup. Wall time includes Python startup and imports.
 
-| Fall | Gatter | Zeit s | Wand s | Ergebnis |
+| Case | Gates | Tool time (s) | Wall time (s) | Result |
 |---|---|---|---|---|
-| stim_clifford_n1000_d100 | 135597 | 0.00391 | 5.25 | Samples: 1000 Shots; compile_sampler 0.027 s; TableauSimulator 2.239 s (inkl. Qiskit→Stim-Konvertierung 2.257 s) |
-| stim_clifford_n10000_d10 | 135574 | 0.0247 | 20.5 | Samples: 1000 Shots; compile_sampler 15.049 s; TableauSimulator 2.366 s (inkl. Qiskit→Stim-Konvertierung 2.344 s) |
+| stim_clifford_n1000_d100 | 135597 | 0.00391 | 5.25 | Samples: 1000 shots; compile_sampler 0.027 s; TableauSimulator 2.239 s (including Qiskit to Stim conversion 2.257 s) |
+| stim_clifford_n10000_d10 | 135574 | 0.0247 | 20.5 | Samples: 1000 shots; compile_sampler 15.049 s; TableauSimulator 2.366 s (including Qiskit to Stim conversion 2.344 s) |
 | aer_sv_single_brickwork_n20_d10 | 295 | 0.0418 | 0.383 | Aer time_taken 0.04 s, fusion True |
 | aer_sv_single_brickwork_n24_d10 | 355 | 0.689 | 1.03 | Aer time_taken 0.68 s, fusion True |
 | aer_sv_single_brickwork_n26_d10 | 385 | 3.08 | 3.44 | Aer time_taken 3.07 s, fusion True |
@@ -376,63 +378,63 @@ Jeder Fall im eigenen Prozess, Timeout 900 s. Zeit = Kernzeit des Werkzeugs, Wan
 | aer_sv_double_brickwork_n30_d10 | 445 | 82.7 | 83.1 | Aer time_taken 82.69 s, fusion True |
 | aer_sv_double_qft_product_n28 | 476 | 24.8 | 25.2 | Aer time_taken 24.81 s, fusion True |
 | aer_mps_qaoa1d_n50_p1 | 150 | 0.00319 | 0.303 | ⟨ZZ on [25, 26]⟩ = -0.042994797251243805, χ_max 4 |
-| quimb_qaoa1d_n50_p1 | 150 | 5.92 | 7.15 | ⟨ZZ on [25, 26]⟩ = -0.04299479725124293, Breite 2^1 |
+| quimb_qaoa1d_n50_p1 | 150 | 5.92 | 7.15 | ⟨ZZ on [25, 26]⟩ = -0.04299479725124293, width 2^1 |
 | aer_mps_qaoa1d_n50_p2 | 250 | 0.0141 | 0.307 | ⟨ZZ on [25, 26]⟩ = 0.09919859385924995, χ_max 16 |
-| quimb_qaoa1d_n50_p2 | 250 | 2.25 | 3.52 | ⟨ZZ on [25, 26]⟩ = 0.09919859385959666, Breite 2^4 |
+| quimb_qaoa1d_n50_p2 | 250 | 2.25 | 3.52 | ⟨ZZ on [25, 26]⟩ = 0.09919859385959666, width 2^4 |
 | aer_mps_qaoa1d_n100_p1 | 300 | 0.00499 | 0.293 | ⟨ZZ on [50, 51]⟩ = -0.04299479725124372, χ_max 4 |
-| quimb_qaoa1d_n100_p1 | 300 | 0.153 | 1.03 | ⟨ZZ on [50, 51]⟩ = -0.0429947972512424, Breite 2^1 |
+| quimb_qaoa1d_n100_p1 | 300 | 0.153 | 1.03 | ⟨ZZ on [50, 51]⟩ = -0.0429947972512424, width 2^1 |
 | aer_mps_qaoa1d_n100_p2 | 500 | 0.0277 | 0.329 | ⟨ZZ on [50, 51]⟩ = 0.09919859386239804, χ_max 16 |
-| quimb_qaoa1d_n100_p2 | 500 | 1.17 | 2.65 | ⟨ZZ on [50, 51]⟩ = 0.09919859385960234, Breite 2^4 |
+| quimb_qaoa1d_n100_p2 | 500 | 1.17 | 2.65 | ⟨ZZ on [50, 51]⟩ = 0.09919859385960234, width 2^4 |
 | aer_mps_kicked_ising_n100_s5 | 995 | 0.0241 | 0.328 | ⟨Z on [50]⟩ = 0.954290862427788, χ_max 13 |
-| quimb_kicked_ising_n100_s5 | 995 | 1.54 | 3.04 | ⟨Z on [50]⟩ = 0.9542908624134494, Breite 2^8 |
+| quimb_kicked_ising_n100_s5 | 995 | 1.54 | 3.04 | ⟨Z on [50]⟩ = 0.9542908624134494, width 2^8 |
 | aer_mps_kicked_ising_n100_s10 | 1990 | 0.206 | 0.512 | ⟨Z on [50]⟩ = 0.9301956029163685, χ_max 29 |
-| quimb_kicked_ising_n100_s10 | 1990 | 2.37 | 5.39 | ⟨Z on [50]⟩ = 0.9301956027967453, Breite 2^18 |
-| pauliprop_kicked_ising_n100_s5_mt10000 | 995 | 0.317 | 0.625 | ⟨Z on [50]⟩ = 0.9542908624134653, verworfene 1-Norm 3.4e-22, 10000 Terme |
-| pauliprop_kicked_ising_n100_s5_mt100000 | 995 | 0.318 | 0.61 | ⟨Z on [50]⟩ = 0.9542908624134653, verworfene 1-Norm 0.0e+00, 16796 Terme |
-| pauliprop_kicked_ising_n100_s5_mt1000000 | 995 | 0.321 | 0.629 | ⟨Z on [50]⟩ = 0.9542908624134653, verworfene 1-Norm 0.0e+00, 16796 Terme |
-| pauliprop_kicked_ising_n100_s10_mt10000 | 1990 | 0.741 | 1.03 | ⟨Z on [50]⟩ = 0.9299032747891193, verworfene 1-Norm 1.3e-01, 10000 Terme |
-| pauliprop_kicked_ising_n100_s10_mt100000 | 1990 | 2.51 | 2.82 | ⟨Z on [50]⟩ = 0.9301947873866645, verworfene 1-Norm 1.4e-03, 100000 Terme |
-| pauliprop_kicked_ising_n100_s10_mt1000000 | 1990 | 19 | 19.3 | ⟨Z on [50]⟩ = 0.9301956025109316, verworfene 1-Norm 1.3e-06, 1000000 Terme |
-| pauliprop_kicked_ising_n100_s20_mt10000 | 3980 | 1.57 | 1.88 | ⟨Z on [50]⟩ = 0.6454816161690964, verworfene 1-Norm 1.3e+02, 10000 Terme |
-| pauliprop_kicked_ising_n100_s20_mt100000 | 3980 | 6.95 | 7.28 | ⟨Z on [50]⟩ = 0.8202433828514003, verworfene 1-Norm 9.6e+01, 100000 Terme |
-| pauliprop_kicked_ising_n100_s20_mt1000000 | 3980 | 65.5 | 65.8 | ⟨Z on [50]⟩ = 0.8734929328266308, verworfene 1-Norm 2.7e+01, 1000000 Terme |
-| aer_extstab_metropolis_hidden_shift_n20_ccz1 | 100 | 0.309 | 0.608 | 0/10 Shots korrekt, T = 14 |
-| aer_extstab_metropolis_hidden_shift_n20_ccz2 | 102 | 0.952 | 1.24 | 1/10 Shots korrekt, T = 28 |
-| aer_extstab_metropolis_hidden_shift_n20_ccz3 | 104 | 3.61 | 3.91 | 3/10 Shots korrekt, T = 42 |
-| aer_extstab_metropolis_hidden_shift_n40_ccz2 | 200 | 0.878 | 1.18 | 0/10 Shots korrekt, T = 28 |
-| aer_extstab_normest_hidden_shift_n8_ccz2 | 42 | 38.5 | 38.8 | 10/10 Shots korrekt, T = 28 |
-| aer_extstab_normest_hidden_shift_n20_ccz1 | 100 | 94 | 94.3 | 3/3 Shots korrekt, T = 14 |
+| quimb_kicked_ising_n100_s10 | 1990 | 2.37 | 5.39 | ⟨Z on [50]⟩ = 0.9301956027967453, width 2^18 |
+| pauliprop_kicked_ising_n100_s5_mt10000 | 995 | 0.317 | 0.625 | ⟨Z on [50]⟩ = 0.9542908624134653, discarded 1-norm 3.4e-22, 10000 terms |
+| pauliprop_kicked_ising_n100_s5_mt100000 | 995 | 0.318 | 0.61 | ⟨Z on [50]⟩ = 0.9542908624134653, discarded 1-norm 0.0e+00, 16796 terms |
+| pauliprop_kicked_ising_n100_s5_mt1000000 | 995 | 0.321 | 0.629 | ⟨Z on [50]⟩ = 0.9542908624134653, discarded 1-norm 0.0e+00, 16796 terms |
+| pauliprop_kicked_ising_n100_s10_mt10000 | 1990 | 0.741 | 1.03 | ⟨Z on [50]⟩ = 0.9299032747891193, discarded 1-norm 1.3e-01, 10000 terms |
+| pauliprop_kicked_ising_n100_s10_mt100000 | 1990 | 2.51 | 2.82 | ⟨Z on [50]⟩ = 0.9301947873866645, discarded 1-norm 1.4e-03, 100000 terms |
+| pauliprop_kicked_ising_n100_s10_mt1000000 | 1990 | 19 | 19.3 | ⟨Z on [50]⟩ = 0.9301956025109316, discarded 1-norm 1.3e-06, 1000000 terms |
+| pauliprop_kicked_ising_n100_s20_mt10000 | 3980 | 1.57 | 1.88 | ⟨Z on [50]⟩ = 0.6454816161690964, discarded 1-norm 1.3e+02, 10000 terms |
+| pauliprop_kicked_ising_n100_s20_mt100000 | 3980 | 6.95 | 7.28 | ⟨Z on [50]⟩ = 0.8202433828514003, discarded 1-norm 9.6e+01, 100000 terms |
+| pauliprop_kicked_ising_n100_s20_mt1000000 | 3980 | 65.5 | 65.8 | ⟨Z on [50]⟩ = 0.8734929328266308, discarded 1-norm 2.7e+01, 1000000 terms |
+| aer_extstab_metropolis_hidden_shift_n20_ccz1 | 100 | 0.309 | 0.608 | 0/10 correct shots, T = 14 |
+| aer_extstab_metropolis_hidden_shift_n20_ccz2 | 102 | 0.952 | 1.24 | 1/10 correct shots, T = 28 |
+| aer_extstab_metropolis_hidden_shift_n20_ccz3 | 104 | 3.61 | 3.91 | 3/10 correct shots, T = 42 |
+| aer_extstab_metropolis_hidden_shift_n40_ccz2 | 200 | 0.878 | 1.18 | 0/10 correct shots, T = 28 |
+| aer_extstab_normest_hidden_shift_n8_ccz2 | 42 | 38.5 | 38.8 | 10/10 correct shots, T = 28 |
+| aer_extstab_normest_hidden_shift_n20_ccz1 | 100 | 94 | 94.3 | 3/3 correct shots, T = 14 |
 | pyzx_hidden_shift_n40_ccz4 | 220 | – | 0.546 | T-Count 56 → 40 |
 | pyzx_hidden_shift_n40_ccz8 | 228 | – | 0.674 | T-Count 112 → 80 |
 | pyzx_hidden_shift_n60_ccz8 | 328 | – | 0.909 | T-Count 112 → 88 |
 
-**Übereinstimmung unabhängiger Werkzeuge bei 100 Qubits:**
+**Agreement across independent tools at 100 qubits:**
 
-| Fall | Werte | max − min |
+| Case | Values | max − min |
 |---|---|---|
-| Kicked Ising 1D, n=100, 5 Schritte, ⟨Z_50⟩ | Aer MPS: 0.954290862428, quimb: 0.954290862413, pauli-prop (max_terms 1e+06): 0.954290862413 | 1.43e-11 |
-| Kicked Ising 1D, n=100, 10 Schritte, ⟨Z_50⟩ | Aer MPS: 0.930195602916, quimb: 0.930195602797, pauli-prop (max_terms 1e+06): 0.930195602511 | 4.05e-10 |
+| Kicked Ising 1D, n=100, 5 steps, ⟨Z_50⟩ | Aer MPS: 0.954290862428, quimb: 0.954290862413, pauli-prop (max_terms 1e+06): 0.954290862413 | 1.43e-11 |
+| Kicked Ising 1D, n=100, 10 steps, ⟨Z_50⟩ | Aer MPS: 0.930195602916, quimb: 0.930195602797, pauli-prop (max_terms 1e+06): 0.930195602511 | 4.05e-10 |
 
-## Offene Punkte
+## Open items
 
-* **Raspberry Pi 5** – auf die ARM-Portierung verschoben (D-017). `QG_MACHINE=pi5 scripts/phase0/run_phase0.sh` später auf dem Pi ausführen.
-* BIOS-Einstellungen (PBO/Curve Optimizer, RAM-Takt und -Timings) sind ohne root nicht lesbar: vom Nutzer nachzutragen.
-* CUDA/NVIDIA: kein Gerät vorhanden, nicht gemessen.
-* PauliPropagation.jl: Julia nicht installiert, nur IBM `pauli-prop` als Baseline.
+* **Raspberry Pi 5** deferred until the ARM port (D-017). Run `QG_MACHINE=pi5 scripts/phase0/run_phase0.sh` on the Pi.
+* BIOS settings (PBO/Curve Optimizer, RAM frequency and timings) require manual confirmation.
+* CUDA/NVIDIA: no device available for testing.
+* PauliPropagation.jl: Julia unavailable. Only IBM `pauli-prop` was benchmarked.
 
-## Quellen
+## Sources
 
-| Maschine | Suite | Datei | Commit | dirty | Zeit (UTC) |
+| Machine | Suite | File | Commit | dirty | Time (UTC) |
 |---|---|---|---|---|---|
-| monster | topology | baseline_monster_topology_20261208-205319.json | 3df0335243 | nein | 2026-12-08T19:53:19+00:00 |
-| monster | cpu_membw | baseline_monster_cpu_membw_20261208-205339.json | 3df0335243 | nein | 2026-12-08T19:53:39+00:00 |
-| monster | cpu_stream_ref | baseline_monster_cpu_stream_ref_20261208-205346.json | 3df0335243 | nein | 2026-12-08T19:53:46+00:00 |
-| monster | cpu_svkernel | baseline_monster_cpu_svkernel_20261208-205828.json | 3df0335243 | nein | 2026-12-08T19:58:28+00:00 |
-| monster | cpu_placement | baseline_monster_cpu_placement_20261208-210007.json | 3df0335243 | nein | 2026-12-08T20:00:07+00:00 |
-| monster | cpu_svd | baseline_monster_cpu_svd_20261208-211029.json | 3df0335243 | nein | 2026-12-08T20:10:29+00:00 |
-| monster | gpu_rocm_check | baseline_monster_gpu_rocm_check_20261208-211031.json | 3df0335243 | nein | 2026-12-08T20:10:31+00:00 |
-| monster | gpu_bench | baseline_monster_gpu_bench_20261208-211111.json | 3df0335243 | nein | 2026-12-08T20:11:11+00:00 |
-| monster | gpu_svd | baseline_monster_gpu_svd_20261208-211649.json | 3df0335243 | nein | 2026-12-08T20:16:49+00:00 |
-| monster | gpu_pin | baseline_monster_gpu_pin_20261208-212545.json | 3df0335243 | nein | 2026-12-08T20:28:53+00:00 |
-| monster | refs_crosscheck | baseline_monster_refs_crosscheck_20261208-211715.json | 3df0335243 | nein | 2026-12-08T20:17:15+00:00 |
-| monster | refs_baseline | baseline_monster_refs_baseline_20261208-211721.json | 3df0335243 | nein | 2026-12-08T20:25:44+00:00 |
+| monster | topology | baseline_monster_topology_20261208-205319.json | 3df0335243 | no | 2026-12-08T19:53:19+00:00 |
+| monster | cpu_membw | baseline_monster_cpu_membw_20261208-205339.json | 3df0335243 | no | 2026-12-08T19:53:39+00:00 |
+| monster | cpu_stream_ref | baseline_monster_cpu_stream_ref_20261208-205346.json | 3df0335243 | no | 2026-12-08T19:53:46+00:00 |
+| monster | cpu_svkernel | baseline_monster_cpu_svkernel_20261208-205828.json | 3df0335243 | no | 2026-12-08T19:58:28+00:00 |
+| monster | cpu_placement | baseline_monster_cpu_placement_20261208-210007.json | 3df0335243 | no | 2026-12-08T20:00:07+00:00 |
+| monster | cpu_svd | baseline_monster_cpu_svd_20261208-211029.json | 3df0335243 | no | 2026-12-08T20:10:29+00:00 |
+| monster | gpu_rocm_check | baseline_monster_gpu_rocm_check_20261208-211031.json | 3df0335243 | no | 2026-12-08T20:10:31+00:00 |
+| monster | gpu_bench | baseline_monster_gpu_bench_20261208-211111.json | 3df0335243 | no | 2026-12-08T20:11:11+00:00 |
+| monster | gpu_svd | baseline_monster_gpu_svd_20261208-211649.json | 3df0335243 | no | 2026-12-08T20:16:49+00:00 |
+| monster | gpu_pin | baseline_monster_gpu_pin_20261208-212545.json | 3df0335243 | no | 2026-12-08T20:28:53+00:00 |
+| monster | refs_crosscheck | baseline_monster_refs_crosscheck_20261208-211715.json | 3df0335243 | no | 2026-12-08T20:17:15+00:00 |
+| monster | refs_baseline | baseline_monster_refs_baseline_20261208-211721.json | 3df0335243 | no | 2026-12-08T20:25:44+00:00 |

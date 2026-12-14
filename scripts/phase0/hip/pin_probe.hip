@@ -1,4 +1,4 @@
-// Pinning probe for E-OOC (Masterplan 5, E-OOC: "Phase 0 klärt Grenzen").
+// Pinning probe for E-OOC (roadmap section 5, Phase 0 measurements).
 // One size per process (the Python driver checks MemAvailable against a reserve before
 // each step and stops at the first failure). Modes:
 //   register   : aligned_alloc + first touch + hipHostRegister   (how E-OOC would pin the state)
