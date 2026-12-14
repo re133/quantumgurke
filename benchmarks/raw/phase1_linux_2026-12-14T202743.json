@@ -1,0 +1,560 @@
+{
+  "env": {
+    "timestamp_utc": "2026-12-14T20:27:43+00:00",
+    "git": {
+      "commit": "7f449434e9c402dd3c2266f7a7040e16c713bd3f",
+      "dirty": true,
+      "dirty_files": [
+        "M .gitignore",
+        " M DECISIONS.md",
+        " M HARDWARE_BASELINE.md",
+        " M STATUS.md",
+        " M masterplan_quantumgurke.md",
+        " M scripts/phase0/make_report.py"
+      ]
+    },
+    "platform": {
+      "system": "Linux",
+      "kernel": "7.3.8-1-cachyos",
+      "kernel_build": "#1 SMP PREEMPT_DYNAMIC Mon, 07 Dec 2026 10:17:12 +0000",
+      "machine": "x86_64",
+      "os_release": [
+        "NAME=\"CachyOS Linux\"",
+        "PRETTY_NAME=\"CachyOS\""
+      ],
+      "python": "3.14.10"
+    },
+    "cpu": {
+      "model": "AMD Ryzen 9 5900XT 16-Core Processor",
+      "machine": "x86_64",
+      "logical_cpus": 32,
+      "simd_flags": [
+        "sse4_2",
+        "avx",
+        "avx2",
+        "fma"
+      ],
+      "l3_domains": [
+        {
+          "cpus": "0-7,16-23",
+          "size": "32768K"
+        },
+        {
+          "cpus": "8-15,24-31",
+          "size": "32768K"
+        }
+      ],
+      "governor": "performance",
+      "scaling_driver": "amd-pstate-epp",
+      "boost": "1",
+      "amd_pstate_status": "active"
+    },
+    "memory": {
+      "MemTotal": 134975954944,
+      "MemAvailable": 129864425472,
+      "MemFree": 75744051200,
+      "SwapTotal": 134975844352,
+      "SwapFree": 134972801024,
+      "HugePages_Total": 0,
+      "Hugepagesize": 2097152,
+      "AnonHugePages": 593494016
+    },
+    "cgroup_memory_max": "max",
+    "rlimit_memlock": [
+      8388608,
+      8388608
+    ],
+    "thp_enabled": "[always] madvise never",
+    "thp_defrag": "always defer [defer+madvise] madvise never",
+    "loadavg": [
+      0.5595703125,
+      2.0361328125,
+      1.78857421875
+    ],
+    "board": {
+      "vendor": "Micro-Star International Co., Ltd.",
+      "name": "MAG B550 TOMAHAWK (MS-7C91)",
+      "bios_version": "A.J0",
+      "bios_date": "09/05/2025",
+      "device_tree_model": null
+    },
+    "bios_settings": {
+      "pbo_curve_optimizer": "not recorded, user to supply",
+      "ram_timings": "not recorded, user to supply",
+      "ram_speed": "not recorded, user to supply"
+    },
+    "rocm": {
+      "rocm_version": "10.2.0",
+      "hip_version": "7.17.0-0000000",
+      "ttm_pages_limit": "16476557",
+      "amdgpu_no_system_mem_limit": "N"
+    },
+    "cuda": null,
+    "compiler": {
+      "cxx": "c++ (GCC) 16.2.1 20261122",
+      "cmake": "cmake version 4.5.1"
+    },
+    "source_sha256": {
+      "CMakeLists.txt": "3b2d3f463bafc6ad44139986fa5ff492ac408280183ff90a75f267cb7e3084b6",
+      "pyproject.toml": "993f302fd18657b57e5b8794de3157b66d300945a2ad93894095c37468241ae5",
+      "python/quantumgurke/__init__.py": "7a879043adbfcb69ef44c39c755d53c92a55a95bab8756ef693b2fe28e76159b",
+      "python/quantumgurke/cli.py": "931430ca31a3ff218585dba715b6c8614cacb511bc5193607d6b51df45914562",
+      "python/quantumgurke/hardware.py": "5584a74a108abff7cff3eed334208ad25551a0da94f09f15e0d735a8c602cb3a",
+      "python/quantumgurke/ir.py": "07de95db7de773b9f2a60ef785672e7bd8ad43f361cb918e482ebfa86a3774d6",
+      "python/quantumgurke/memory.py": "a4c6c38d993d606767df8e7ffe730fad0025a2d7f9fbd5e0d5689642781b736d",
+      "python/quantumgurke/preflight.py": "4cd3b0087029faadba4825073964f72cc43ee8eb1e8b749b27fe545e3d8a80e8",
+      "scripts/phase1/verify_linux.py": "1c69d7541cf980a8a68d3a30aea9b7b5c6f3b95965da1abd9fd885d7d06ff9f4",
+      "src/native.cpp": "efee3e5e770d2d9876f707b3fa4d7776db68414c12e9f3a52328d65afcfb3da8",
+      "src/probe_cuda.cpp": "aff6980269158082cb128650496b3baf173942d56a2852792ecae889d7f0f347",
+      "src/probe_gpu.hpp": "b0ed81b376e73c6f54e206b2fb47ce734a010273af7ccf28cf7f8548127deca6",
+      "src/probe_hip.cpp": "7d06c32dcbaae3c274fb3046ddf5e27a960cc8cbd95db5b3fb267e1de9ea173d",
+      "tests/check_limit.py": "be39d5c9b6ed1925d637755707140042bcee84ee18e1f7ac596e11722a113d29",
+      "tests/test_budget.py": "a756620f442b61c81d5a7b0525439bc8f3509ba41c43bba4995ab60aaef80e8c",
+      "tests/test_circuits.py": "f90587f82e35e118d1511a1a6e50ccbdbb8317979a2ee452632243cd9904256a",
+      "tests/thresholds.toml": "a502f15cecfabd539dcb76abd33694bb04f228e88d463add8a536b603b964494"
+    }
+  },
+  "doctor": {
+    "cpu": {
+      "model": "AMD Ryzen 9 5900XT 16-Core Processor",
+      "architecture": "x86_64",
+      "simd": "AVX2",
+      "source": "hwloc",
+      "highway": [
+        "AVX2",
+        "SSE4",
+        "SSSE3",
+        "SSE2"
+      ],
+      "threads": 32,
+      "cores": 16,
+      "caches": [
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            0,
+            16
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            1,
+            17
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            2,
+            18
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            3,
+            19
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            4,
+            20
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            5,
+            21
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            6,
+            22
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            7,
+            23
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            8,
+            24
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            9,
+            25
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            10,
+            26
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            11,
+            27
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            12,
+            28
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            13,
+            29
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            14,
+            30
+          ]
+        },
+        {
+          "level": 1,
+          "bytes": 32768,
+          "cpus": [
+            15,
+            31
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            0,
+            16
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            1,
+            17
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            2,
+            18
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            3,
+            19
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            4,
+            20
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            5,
+            21
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            6,
+            22
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            7,
+            23
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            8,
+            24
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            9,
+            25
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            10,
+            26
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            11,
+            27
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            12,
+            28
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            13,
+            29
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            14,
+            30
+          ]
+        },
+        {
+          "level": 2,
+          "bytes": 524288,
+          "cpus": [
+            15,
+            31
+          ]
+        },
+        {
+          "level": 3,
+          "bytes": 33554432,
+          "cpus": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "level": 3,
+          "bytes": 33554432,
+          "cpus": [
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31
+          ]
+        }
+      ],
+      "kinds": []
+    },
+    "memory": {
+      "total": 134975954944,
+      "available": 129824055296,
+      "effective": 134975954944,
+      "headroom": 129824055296,
+      "cgroup_limit": null,
+      "cgroup_remaining": null,
+      "process_remaining": {},
+      "reserve": 20246393242,
+      "budget": 109577662054,
+      "reserve_reduced": false,
+      "swap_total": 134975844352
+    },
+    "gpu": [
+      {
+        "backend": "ROCm",
+        "enabled": true,
+        "name": "AMD Radeon RX 9070",
+        "total": 17095983104,
+        "free": 16821256192,
+        "fp32_flops": 3717400000000.0,
+        "fp64_flops": 250455000000.0,
+        "complex64": 30
+      },
+      {
+        "backend": "CUDA",
+        "enabled": false,
+        "reason": "Probe nicht mitgebaut"
+      }
+    ],
+    "limits": {
+      "complex64": 33,
+      "complex128": 32,
+      "mps_qubits": 100,
+      "mps_bond_estimate": 7683,
+      "pauli_terms_estimate": 1369720775,
+      "frame_entries_estimate": 1141433979
+    },
+    "performance_class": "Monster",
+    "scratch_free": 67479199744,
+    "os": "Linux",
+    "wsl": false,
+    "calibration": {
+      "key": "39e7e88a1c802ba0c61752f2d1916c43c4948e60f53251e40f8906cb6fa9177c",
+      "size": 134217728,
+      "threads": 1,
+      "bandwidth_Bps": 19101080553.118057,
+      "hadamard_Bps": 22874275936.366024
+    },
+    "max_state_pass_seconds": 6.008450446883722
+  },
+  "low_memory": {
+    "2GiB": {
+      "memory": {
+        "total": 134975954944,
+        "available": 129837068288,
+        "effective": 2147483648,
+        "headroom": 2131275776,
+        "cgroup_limit": 2147483648,
+        "cgroup_remaining": 2131275776,
+        "process_remaining": {},
+        "reserve": 1073741824,
+        "budget": 1057533952,
+        "reserve_reduced": false,
+        "swap_total": 134975844352
+      },
+      "limits": {
+        "complex64": 26,
+        "complex128": 25,
+        "mps_qubits": 100,
+        "mps_bond_estimate": 754,
+        "pauli_terms_estimate": 13219174,
+        "frame_entries_estimate": 11015978
+      },
+      "rejected": "32 Qubits (complex64) brauchen 32 GiB. Budget 0.985 GiB. Bitte h\u00f6chstens 26 Qubits einplanen."
+    },
+    "4GiB": {
+      "memory": {
+        "total": 134975954944,
+        "available": 129856270336,
+        "effective": 4294967296,
+        "headroom": 4279078912,
+        "cgroup_limit": 4294967296,
+        "cgroup_remaining": 4279078912,
+        "process_remaining": {},
+        "reserve": 1073741824,
+        "budget": 3205337088,
+        "reserve_reduced": false,
+        "swap_total": 134975844352
+      },
+      "limits": {
+        "complex64": 28,
+        "complex128": 27,
+        "mps_qubits": 100,
+        "mps_bond_estimate": 1314,
+        "pauli_terms_estimate": 40066713,
+        "frame_entries_estimate": 33388928
+      },
+      "rejected": "32 Qubits (complex64) brauchen 32 GiB. Budget 2.99 GiB. Bitte h\u00f6chstens 28 Qubits einplanen."
+    },
+    "8GiB": {
+      "memory": {
+        "total": 134975954944,
+        "available": 129818132480,
+        "effective": 8589934592,
+        "headroom": 8573898752,
+        "cgroup_limit": 8589934592,
+        "cgroup_remaining": 8573898752,
+        "process_remaining": {},
+        "reserve": 1288490189,
+        "budget": 7285408563,
+        "reserve_reduced": false,
+        "swap_total": 134975844352
+      },
+      "limits": {
+        "complex64": 29,
+        "complex128": 28,
+        "mps_qubits": 100,
+        "mps_bond_estimate": 1981,
+        "pauli_terms_estimate": 91067607,
+        "frame_entries_estimate": 75889672
+      },
+      "rejected": "32 Qubits (complex64) brauchen 32 GiB. Budget 6.79 GiB. Bitte h\u00f6chstens 29 Qubits einplanen."
+    }
+  }
+}

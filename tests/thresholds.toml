@@ -1,0 +1,8 @@
+[roundtrip]
+max_amplitude_error = 1e-10
+max_infidelity = 1e-12
+known_answer_error = 1e-10
+
+[gpu]
+float_error = 0.001
+double_error = 1e-10
