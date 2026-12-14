@@ -1,406 +1,399 @@
-# QuantumGurke: Masterplan v3
+# QuantumGurke roadmap v3
 
-> **Quantensimulation, die auf jeder Gurke läuft und auf einem Monster skaliert.**
-> *(Gurke, deutsch: Gurke. Umgangssprachlich auch: alte, lahme Kiste.)*
+QuantumGurke aims to simulate quantum circuits on machines ranging from a 2 GB laptop
+to a workstation with a discrete GPU. *Gurke* is German for cucumber and also slang
+for a slow computer.
 
-**Rolle:** Du bist Principal Systems & Quantum Software Engineer. Du arbeitest phasenweise, misst statt zu schätzen und verifizierst ausschließlich gegen unabhängige Referenzen.
+The question for a benchmark is how deep a circuit of a given family can go on a
+specific machine, for a given result type, accuracy and runtime. A million qubits
+in a product state say little about the cost of a deep random circuit.
 
-**Ziel:** Ein Open-Source-Quanten-Simulator (GitHub, `pip install quantumgurke`), der
-1. auf praktisch jedem 64-Bit-Rechner ab 2 GB RAM läuft,
-2. beim Start die Hardware erkennt und daraus **pro Engine** sichere Grenzen ableitet,
-3. auf großer Hardware (Entwicklungsmaschine: Ryzen 9 5900XT, RX 9070, 128 GB DDR4) bis an die physikalischen Grenzen skaliert,
-4. für jede Schaltkreisklasse den größten Bereich (Qubits × Tiefe) mit **nachgewiesener** Genauigkeit erreicht.
+This is a plan. See [STATUS.md](STATUS.md) for what works today and the
+[German original](https://github.com/re133/quantumgurke/blob/9fedf3352939a78ebb930e495fabbcbbf053b736/masterplan_quantumgurke.md)
+for the previous text. Follow the phases in order, use measurements for engineering
+decisions and check results against independent references.
 
-"Maximale Qubits" ist keine Kennzahl. Jeder Simulator schafft eine Million Qubits im Produktzustand. Die Kennzahl ist: *welche Schaltkreisklasse, welche Tiefe, welcher Fehler, welche Zeit, welcher Ergebnis-Typ, auf welcher Hardware*.
-
-### Namen und Bezeichner
-
-| Was | Name |
+| Interface | Name |
 |---|---|
-| Projekt / Repo | QuantumGurke / `quantumgurke` |
-| PyPI-Paket, Python-Import | `quantumgurke` (Konvention: `import quantumgurke as qg`) |
-| CLI | `qgurke` (`gurke` ist auf PyPI bereits vergeben) |
-| C++-Namespace | `qg` |
+| Repository, PyPI package, Python import | `quantumgurke` (usually `import quantumgurke as qg`) |
+| CLI | `qgurke` (`gurke` was taken on PyPI) |
+| C++ namespace | `qg` |
 
----
+## 0. Changes since v2
 
-## 0. Änderungen gegenüber v2
+The public release needs a portable baseline with runtime SIMD dispatch in place
+of a Zen 3 build. Requiring AVX2 would fail on older CPUs. Keep a CPU path and build
+optional AMD and NVIDIA backends from shared kernels. Detect topology with hwloc.
+Enable huge pages and CCD pinning only where available. Add hardware discovery,
+budgets, preflight, packaging, CI, staged releases, licensing and documentation.
+Move out-of-core work later since it mainly benefits machines with at least 64 GB
+of RAM. Section 11 retains the earlier exclusions.
 
-| v2 | v3 | Grund |
-|---|---|---|
-| Nur für eine Maschine gebaut | Läuft überall, skaliert nach oben | Öffentliches Release |
-| `-march=znver3` | Basis-Build + Runtime-SIMD-Dispatch (Google Highway) | Ein Binary mit AVX2-Pflicht stürzt auf älteren CPUs mit "Illegal instruction" ab |
-| Nur HIP/ROCm | CPU immer; GPU optional: HIP (AMD) und CUDA (NVIDIA) aus einer Kernel-Quelle | Die meisten Nutzer mit dGPU haben NVIDIA |
-| Hugepages, CCD-Pinning fest verdrahtet | Topologie per hwloc erkennen, Features nur wenn verfügbar | Linux-only-Features dürfen nirgends Pflicht sein |
-| (fehlte) | **Hardware-Probe, `qgurke doctor`, Budgets, Preflight-Check** | Nutzerwunsch: automatisch passende Grenzen |
-| (fehlte) | Packaging, CI-Matrix, Release-Zug, Lizenz, Doku | Öffentliches Release |
-| Out-of-Core früh | Out-of-Core spät ("Monster-Modus") | Nützt nur Maschinen mit ≥ 64 GB RAM |
+## 1. Platforms and hardware
 
-Alle inhaltlichen Korrekturen aus v2 gegenüber v1 gelten weiter (Abschnitt 11).
+### 1.1 Requirements
 
----
+As of 2026-12-14, development, CI and release criteria apply to x86-64 on Linux
+and Windows 10/11 (D-017). Target SSE4.2, Python 3.11+ and at least 2 GB of RAM
+(roughly 26 dense qubits). GPU support is optional via ROCm or CUDA.
+ARM64 Linux, Raspberry Pi 4/5, ARM servers and Apple Silicon macOS follow later.
 
-## 1. Plattformen und Hardware
+### 1.2 Reference machines
 
-**Priorität ab 2026-12-14 (D-017):** Zuerst x86-64 unter Linux und Windows. ARM64, Apple Silicon
-und Raspberry Pi 5 folgen später. Bis dahin beziehen sich Abnahme, CI und Release-Gate auf die
-x86-64-Matrix. Die ARM-Zielwerte bleiben Planungswerte.
+* **Monster** runs CachyOS on a Ryzen 9 5900XT with 16 cores, 32 threads, two
+  32 MB L3 domains and AVX2. It has an RX 9070 (gfx1201, 16 GB) and 128 GB of
+  dual-channel DDR4-3200 across four modules. Theoretical bandwidth is 51.2 GB/s.
+  Expected sustained bandwidth is around 40–45 GB/s.
+* **Gurke** is a Raspberry Pi 5 with NEON and limited memory. Test it during the ARM port.
+* Use CPU-only runs on Monster with 2, 8 and 16 GB cgroup limits to model smaller machines.
 
-### 1.1 Mindestanforderungen (öffentlich)
-* **CPU:** 64 Bit. x86-64 mit SSE4.2 (praktisch alles ab ca. 2010). Später ARM64 (Raspberry Pi 4/5, Apple Silicon, ARM-Server).
-* **RAM:** ab 2 GB. Damit sind ca. 26 Qubits dicht möglich.
-* **OS:** Linux, Windows 10/11. Später macOS (Apple Silicon). Linux bekommt alle Extras (Hugepages, Pinning), die anderen laufen ohne.
-* **Python:** ≥ 3.11 (3.10 ist seit Oktober 2026 End-of-Life).
-* **GPU:** optional. AMD per ROCm, NVIDIA per CUDA. Ohne GPU läuft alles auf der CPU.
+### 1.3 Development constraints
 
-### 1.2 Referenzgeräte für Tests
-* **Monster:** Ryzen 9 5900XT (16C/32T, Zen 3, 2 × 32 MB L3, AVX2), RX 9070 (gfx1201, 16 GB), 128 GB DDR4-3200 (4 Module, Dual-Channel, theoretisch 51,2 GB/s, realistisch ca. 40–45 GB/s), CachyOS.
-* **Gurke:** Raspberry Pi 5 (ARM64, NEON, wenig RAM, langsamer Speicher). Messung und Abnahme mit der ARM-Portierung.
-* **Mittelklasse (emuliert):** Monster mit per cgroup/Container begrenztem RAM (2, 8, 16 GB) und `--device cpu`.
+Verify packaged ROCm, hipcc, rocBLAS, rocSOLVER and gfx1201 support in Phase 0.
+An official Ubuntu ROCm image under Distrobox or Docker with `/dev/kfd` and `/dev/dri`
+is the fallback. The original FP64 policy favored CPU execution given consumer GPU
+throughput. Revisit bandwidth-bound passes in Phase 3 using D-012 and D-014.
+Never store amplitudes in FP16 or BF16.
 
-### 1.3 Hinweise zur Entwicklungsmaschine
-* **ROCm auf CachyOS:** kommt aus den Arch-Paketen, nicht aus AMDs offiziellen Repos. In Phase 0 prüfen: hipcc, rocBLAS, rocSOLVER mit gfx1201-Kernels. Notfallplan: offizielles Ubuntu-ROCm-Image per Distrobox/Docker mit `/dev/kfd` und `/dev/dri`.
-* **FP64** ist auf Consumer-GPUs (AMD wie NVIDIA) stark beschnitten: FP64 nur auf der CPU. FP16/BF16 nie für Zustandsamplituden.
-* **Stabilität:** Kein ECC, PBO mit Curve Optimizer, manuell verschärfte RAM-Timings. Ein gekipptes Bit in einem BFP-Exponenten zerstört 64 Amplituden. Daher Stabilitätstest vor Langläufen, Norm-Check pro Durchlauf, Checksumme pro Chunk. Diese Checks sind auch für alle Nutzer an.
+The development system lacks ECC and uses tuned PBO, Curve Optimizer and RAM
+settings. A flipped exponent bit can corrupt 64 block-floating-point amplitudes.
+Check stability before long runs, norms after every pass and checksums for every
+chunk. Keep integrity checks on for all users.
 
----
+## 2. Discovery, budgets and preflight
 
-## 2. Hardware-Probe, Budgets und Preflight (Kernfeature)
+### 2.1 Hardware discovery
 
-### 2.1 Was beim Start erkannt wird
-* **CPU:** Modell, Kerne/Threads, Kerntypen (P/E bei Intel-Hybrid), Cache-Topologie und L3-Domänen (CCDs) per hwloc, SIMD-Stufe (SSE4.2 / AVX2 / AVX-512 / NEON / SVE).
-* **RAM:** gesamt, **aktuell verfügbar** (nicht gesamt), Swap, cgroup-Limits (Docker, CI), WSL2-Grenzen, ulimits.
-* **GPU:** verfügbare Backends (ROCm, CUDA), Gerät, VRAM gesamt und **frei**, FP64-Rate, kurzer Smoke-Test-Kernel. Scheitert der Smoke-Test: GPU deaktivieren, Grund anzeigen, auf CPU weiterlaufen.
-* **Massenspeicher:** freier Platz im Scratch-Verzeichnis (nur relevant für den optionalen Disk-Modus).
-* **Mikrobenchmark (ca. 2–5 s, einmalig):** Speicherbandbreite und Kernel-Durchsatz, damit Laufzeiten geschätzt werden können.
+* Collect CPU model, physical and logical core counts, hybrid core types, cache
+  topology, L3 domains and SIMD capabilities (SSE4.2, AVX2, AVX-512, NEON, SVE).
+* Read total and available RAM, swap, cgroup and WSL2 limits and process limits.
+* For ROCm and CUDA, record device, total and free VRAM and FP64 rate. Run a small
+  test kernel. Disable a failing backend, show the reason and continue on the CPU.
+* Check free scratch space for optional disk use.
+* Spend about 2–5 seconds measuring memory bandwidth and kernel throughput to
+  estimate runtimes. Cache calibration in `~/.cache/quantumgurke/hardware.json`.
+  Refresh when CPU, RAM capacity or GPU list changes or on `qgurke doctor --refresh`.
+  Always recheck available resources.
 
-Ergebnis wird in `~/.cache/quantumgurke/hardware.json` gespeichert und nur neu erhoben, wenn sich die Hardware ändert (Hash aus CPU, RAM-Größe, GPU-Liste) oder bei `qgurke doctor --refresh`.
+### 2.2 Per-engine limits
 
-### 2.2 Budgets statt einer einzigen Qubit-Zahl
-Es gibt keine globale Qubit-Grenze. Die Probe berechnet **pro Engine** ein Budget:
+Take the minimum of available RAM and remaining memory limits. Reserve the larger
+of 1 GiB and 15% of effective RAM (D-018). Allow `--max-memory` to lower the budget,
+or to raise it within physical limits with a warning.
 
-* **Speicherbudget:** `min(verfügbarer RAM, cgroup-Limit) − Reserve`, Reserve = max(1 GiB, 15 % des Gesamt-RAM). Per `--max-memory` überschreibbar (nach unten immer, nach oben nur mit Warnung).
-* **Dichter Zustand:** N_max = ⌊log₂(Budget / Bytes pro Amplitude)⌋.
-* **MPS:** maximale Bonddimension χ für gegebene Qubitzahl (Speicher ≈ N · χ² · 16 B bei complex64, plus SVD-Arbeitsspeicher).
-* **Pauli-Propagation:** maximale Anzahl Terme (ca. 40 B pro Term bei 127 Qubits plus Hashtabellen-Overhead).
-* **Clifford-Frame-Sparse:** maximale Größe der Hashmap |S|.
-* **Clifford (Stim):** praktisch unbegrenzt, Grenze ist Schaltkreisgröße und Zeit.
+* Dense states fit up to floor(log₂(budget / bytes per amplitude)) qubits.
+* Budget MPS bond dimension χ for N qubits at roughly 16 N χ² bytes in complex64
+  plus SVD workspace.
+* Budget Pauli terms at roughly 40 bytes per term for 127 qubits plus hash table
+  overhead. Budget sparse Clifford frames by maximum map size |S|.
+* Stim capacity depends on circuit size and runtime.
 
-**Faustregel für dichte Simulation:** Doppelter RAM bringt genau ein Qubit. Deshalb liegt die Gurke nur 4–5 Qubits hinter dem Monster.
+Doubling memory adds one dense qubit. Approximate planning values follow.
 
-| Speicherbudget | Dicht, complex64 (Standard) | Dicht, complex128 | typisches Gerät |
-|---|---|---|---|
-| ~0,8 GiB | 26 | 25 | 2 GB RAM |
-| 2–4 GiB | 28 | 27 | Raspberry Pi 4 GB, alter Laptop |
-| 4–8 GiB | 29 | 28 | 8 GB Laptop, Pi 5 8 GB |
-| 8–16 GiB | 30 | 29 | 16 GB Desktop |
-| 16–32 GiB | 31 | 30 | 32 GB Desktop |
-| 32–64 GiB | 32 | 31 | 64 GB Workstation |
+| Budget | complex64 | complex128 | Example |
+|---|---:|---:|---|
+| ~0.8 GiB | 26 | 25 | 2 GB system |
+| 2–4 GiB | 28 | 27 | 4 GB Pi or older laptop |
+| 4–8 GiB | 29 | 28 | 8 GB laptop or Pi |
+| 8–16 GiB | 30 | 29 | 16 GB desktop |
+| 16–32 GiB | 31 | 30 | 32 GB desktop |
+| 32–64 GiB | 32 | 31 | 64 GB workstation |
 | 64–128 GiB | 33 | 32 | 128 GB Monster |
-| ~100 GiB + Kompression | 34 (35 mit 12-Bit-BFP) | | Monster-Modus |
+| ~100 GiB with compression | 34, possibly 35 with 12-bit BFP | — | Monster |
 
-**GPU:** Auf schwacher Hardware bringt die GPU fast nie mehr Qubits, nur Tempo. iGPUs teilen sich den System-RAM, und dichte Simulation ist speicherbandbreitengebunden. Eine dGPU lohnt, wenn der Zustand in den freien VRAM passt (16 GB VRAM: 30 Qubits complex64).
+Integrated GPUs share system RAM. A discrete GPU helps when the state fits in
+free VRAM and runs faster there. A 16 GB card typically has room for 30 complex64 qubits.
 
-### 2.3 Leistungsklassen (nur Anzeige, die Grenzen kommen aus 2.2)
-| Klasse | Speicherbudget |
-|---|---|
-| 🥒 Gurke | < 6 GiB |
-| Desktop | 6–24 GiB |
-| Workstation | 24–80 GiB |
-| Monster | > 80 GiB |
+### 2.3 Display classes
 
-### 2.4 Preflight vor jedem Lauf
-Bevor irgendetwas alloziert wird:
-1. Router wählt Engine, Preflight schätzt **Speicher** und **Laufzeit** (aus Mikrobenchmark und Schaltkreisgröße).
-2. Passt es nicht ins Budget: **nicht starten**, sondern verständlich erklären und Alternativen anbieten. Beispiel:
-   *"34 Qubits dicht brauchen 64 GiB, dein Budget ist 11 GiB. Möglich sind: 30 Qubits dicht; MPS mit χ ≤ 512 (Fehler wird nach dem Lauf ausgewiesen); Erwartungswerte per Pauli-Propagation; oder `--allow-disk` (langsam, schreibt ca. 260 GB auf die SSD)."*
-3. Geschätzte Laufzeit über einer Schwelle (Standard 10 min): im interaktiven Modus nachfragen, in Skripten nur mit `--yes`.
-4. Speicher wird vollständig alloziert **und angefasst**, bevor gerechnet wird. Unter Linux-Overcommit scheitert ein zu großer Lauf so sofort statt nach 20 Minuten durch den OOM-Killer.
-5. **Niemals Swap einplanen.** Ein dichter Zustand im Swap legt den Rechner des Nutzers lahm.
-6. Disk-Modus nur per explizitem `--allow-disk`, mit Anzeige des Schreibvolumens (SSD-Verschleiß).
+Use Gurke below 6 GiB, Desktop from 6 to below 24 GiB, Workstation from 24 through
+80 GiB and Monster above 80 GiB. Compute limits directly from the budget.
 
-### 2.5 `qgurke doctor`
-Zeigt alles aus 2.1 bis 2.3 lesbar an, mit `--json` maschinenlesbar (für Bug-Reports). Format-Skizze (**Mock-up des Ausgabeformats, keine Messwerte**):
+### 2.4 Before a run
 
-```text
-$ qgurke doctor
-QuantumGurke 0.1.0 · Hardware-Check
-CPU     AMD Ryzen 9 5900XT · 16C/32T · AVX2 · 2 L3-Domänen à 32 MB
-RAM     125.7 GiB gesamt · 118.2 GiB frei · Budget 100.0 GiB
-GPU     Radeon RX 9070 · ROCm · 16 GiB (15.1 frei) · Smoke-Test ok
-Klasse  Monster
+1. Select the engine and estimate memory and time from circuit size and calibration.
+2. Reject an oversized state before allocation. Explain the required and available
+   bytes, show the dense limit and suggest viable alternatives such as MPS,
+   Pauli propagation for expectation values or explicit disk use.
+3. For estimates over ten minutes, prompt interactively or require `--yes` in scripts.
+4. Allocate and touch all state memory before computing to expose overcommit problems early.
+5. Never budget swap. Require `--allow-disk` and report expected write volume before
+   using disk, including the implications for SSD wear.
 
-Grenzen dieser Maschine
-  Dicht, FP32          33 Qubits (RAM) · 30 Qubits (GPU)
-  Dicht, FP64          32 Qubits
-  Dicht, komprimiert   34 Qubits (35 mit --compress=12bit)
-  Clifford (Stim)      begrenzt durch Schaltkreis und Zeit
-  MPS                  χ ≤ <berechnet> bei 100 Qubits
-  Pauli-Propagation    ≤ <berechnet> Terme
-Geschätzte Zeit pro Zustandsdurchlauf bei 33 Qubits: <gemessen> s
-```
+### 2.5 Hardware report
 
----
+`qgurke doctor` should present the information from sections 2.1–2.3, backend test
+results, limits by engine and precision and time per state pass. Provide `--json`
+for scripts and issue reports. Keep examples separate from measured results.
 
-## 3. Designregeln
+## 3. Design rules
 
-1. **Durchläufe minimieren, nicht FLOPs.** Dichte Simulation ist speicherbandbreitengebunden. Laufzeit ≈ Anzahl Zustandsdurchläufe × (2 × Zustandsgröße / Bandbreite).
-2. **Messen vor Bauen.** Keine Architekturentscheidung ohne Messwert aus Phase 0.
-3. **Fremde Oracles.** Kein Engine-Test vergleicht nur mit eigenem Code.
-4. **Jede Approximation liefert eine Zahl.** Harte Fehlerschranke oder klar markierte Schätzung.
-5. **Eigene Engines nur mit Mehrwert.** Selbst bauen, wo es messbar etwas bringt. Sonst einbinden.
-6. **Ergebnis-Typ ist Teil der Antwort.** Zustand, Amplituden, Samples oder Erwartungswerte, immer benannt.
-7. **Portabel by default.** Jede Optimierung ist ein optionaler Pfad mit Fallback. Kein Feature darf auf einer unterstützten Plattform zum Absturz führen.
-8. **Der Rechner des Nutzers gehört dem Nutzer.** Kein Swap, kein ungefragtes Vollauslasten von Disk, keine Telemetrie.
+1. Minimize passes over dense states. Estimate time as passes × 2 × state size / bandwidth.
+2. Measure before committing to an architecture.
+3. Compare every engine with independent references.
+4. Report a bound or clearly labeled estimate for every approximation.
+5. Implement a new engine only where the gain can be measured. Reuse existing tools elsewhere.
+6. Identify the result as a state, amplitudes, samples or expectation values.
+7. Provide a portable fallback for every optimization.
+8. Respect the user's hardware. Avoid swap, unexpected disk usage and telemetry.
 
----
+## 4. Architecture
 
-## 4. Architektur
+The Python frontend imports an OpenQASM 2/3 subset through Qiskit or openqasm3.
+Plan a Qiskit BackendV2 adapter. The internal representation (HQ-IR) stores gates,
+parameters and qubit indices. Discovery, preflight and a rule-based router precede
+execution. Calibrate routing later. CLI commands are `doctor`, `run`, `bench` and `demo`.
 
-```text
-Python-Frontend (quantumgurke)
-  ├─ Import: OpenQASM 2.0 / 3.0-Teilmenge über bestehende Parser (qiskit.qasm2 / qasm3, openqasm3)
-  ├─ Qiskit-Backend (BackendV2), damit Qiskit-Nutzer direkt umsteigen können
-  ├─ HQ-IR (Gatterliste, Parameter, Qubit-Indizes)
-  ├─ Probe + Budgets + Preflight
-  ├─ Router (regelbasiert, später kalibriert)
-  └─ CLI qgurke: doctor, run, bench, demo
+Use C++20 with nanobind and the stable ABI from Python 3.12. Adopt C++23 features
+when all target compilers support them. Use Highway for runtime SIMD dispatch,
+hwloc for topology and shared HIP/CUDA sources for GPU kernels.
 
-C++20-Kern (C++23 wo alle Compiler mitspielen), nanobind (Stable ABI ab Python 3.12)
-  ├─ SIMD: Google Highway, Runtime-Dispatch (SSE4.2/AVX2/AVX-512/NEON/SVE)
-  ├─ Topologie: hwloc
-  ├─ GPU: HIP-Quellcode, gebaut für ROCm (AMD) und CUDA (NVIDIA)
-  ├─ E-SV    Dense Statevector, CPU + GPU in-core          [eigen]
-  ├─ E-PP    Pauli-Propagation                             [eigen]
-  ├─ E-MPS   MPS / Tensornetz, Pfade via cotengra          [eigen + cotengra]
-  ├─ E-OOC   Monster-Modus: Out-of-Core komprimiert + SF   [eigen]
-  ├─ E-CLF   Clifford                                      [Stim]
-  ├─ E-LM    Low-Magic: Aer-Baseline + Clifford-Frame-Sparse [eigen, Forschung]
-  └─ X-NQS   optionaler Forschungs-Spike                   [eigen, zuletzt]
-```
+NumPy, Stim and psutil are core dependencies on x86-64. Reconsider Stim packaging
+for ARM (D-013). Extras cover Qiskit import and integration, Aer reference tests,
+tensor networks (cotengra, quimb) and ZX (PyZX). Julia, PauliPropagation.jl and
+benchmark tools are development dependencies.
 
-### Abhängigkeiten
-* **Pflicht (leicht, Wheels für alle Plattformen):** numpy, stim.
-* **Extras:** `quantumgurke[qiskit]` (Qiskit-Backend, Import), `quantumgurke[tn]` (cotengra, quimb), `quantumgurke[zx]` (PyZX), `quantumgurke[oracle]` (qiskit-aer, nur für Tests und Vergleiche).
-* **Nur Entwicklung:** PauliPropagation.jl (Julia), Benchmark-Werkzeuge.
+Keep Python code under `python/quantumgurke/`, C++ under `src/` and public headers
+under `include/qg/`. Group engines, adapters, runtime, discovery, router, CLI and
+demos by function. Keep reference, mirror, cross-check and low-memory tests under
+`tests/`. Store circuits, raw data and reports in `benchmarks/`. Keep workflows
+and issue templates in `.github/` and project documentation in the root and `docs/`.
 
-### Projektstruktur
-```text
-quantumgurke/
-├── CMakeLists.txt  pyproject.toml          # scikit-build-core
-├── README.md  LICENSE  CONTRIBUTING.md  CITATION.cff  CHANGELOG.md
-├── STATUS.md  DECISIONS.md  HARDWARE_BASELINE.md
-├── .github/workflows/                       # CI, Wheels, Release
-├── .github/ISSUE_TEMPLATE/                  # Bug, Hardware-Report (doctor --json)
-├── include/qg/
-│   ├── ir/  probe/  runtime/  common/
-│   └── engines/{sv,pauliprop,mps,ooc,lowmagic}/
-├── src/
-├── python/quantumgurke/
-│   ├── frontend/  router/  preflight/  cli/  bench/  demos/
-│   └── adapters/{stim,qiskit,aer,cotengra,pyzx,pauliprop}/
-├── tests/{oracle,mirror,crosscheck,lowmem}/  thresholds.toml
-├── benchmarks/{circuits,raw,reports}/
-└── docs/
-```
+## 5. Engines
 
----
+### E-SV — dense statevector
 
-## 5. Engines im Detail
+Default to complex64 and offer complex128. Use Highway kernels, per-L3 thread
+placement when supported and optional Linux huge pages. Use a GPU when the full
+state fits. Tune fusion up to four or five qubits by measurement. Larger fusion
+can become compute-bound on smaller CPUs. Once verified against Aer, E-SV can
+serve as a fast additional reference for other engines.
 
-### E-SV: Dense Statevector
-* complex64 Standard, complex128 per `--precision double`.
-* CPU: Highway-Kernels, Threads pro L3-Domäne pinnen (wo hwloc das erlaubt), Hugepages unter Linux falls verfügbar.
-* GPU: in-core, solange der Zustand in den freien VRAM passt.
-* Gate-Fusion bis 4–5 Qubits, Fusionsgrad pro Hardware aus dem Mikrobenchmark (schwache CPUs werden bei hohem Fusionsgrad rechengebunden).
-* Nach Verifikation gegen Aer: schnelles internes Oracle für die anderen Engines.
+### E-PP — Pauli propagation
 
-### E-PP: Pauli-Propagation (Hauptkandidat für 100+ Qubits)
-* Observable O (Pauli-Summe) im Heisenberg-Bild rückwärts durch den Schaltkreis. Clifford-Gatter bilden Pauli-Strings auf Pauli-Strings ab. Unter einer Pauli-Rotation verzweigt jeder antikommutierende String in einen cos- und einen sin-Term, kommutierende bleiben unverändert.
-* Pauli-String als zwei Bitmasken (X, Z) in `uint64_t`-Wörtern, reeller Koeffizient in float64.
-* Terme per Hash auf Threads partitionieren, gleiche Strings mergen, Antikommutator-Test per SIMD (Parität von popcount((x1 & z2) ^ (z1 & x2))).
-* Trunkierung nach Koeffizientenbetrag und/oder Pauli-Gewicht, Termzahl durch Budget begrenzt. Weggeworfene Koeffizientenmasse reporten, Konvergenz in der Schwelle zeigen, als "konvergenzgeprüfte Schätzung" kennzeichnen.
-* Liefert Erwartungswerte, keine Samples.
-* Baselines: PauliPropagation.jl, IBM `pauli-prop`. Validierung gegen E-SV bis 30 Qubits, danach Reproduktion der publizierten 127-Qubit-Kicked-Ising-Werte (Kim et al. 2023; Begušić & Chan 2023/2024).
+Propagate a Pauli-sum observable backwards in the Heisenberg picture. Clifford
+gates map strings to strings. Under a Pauli rotation, anticommuting strings branch
+into sine and cosine terms. Commuting strings stay unchanged.
 
-### E-MPS / Tensornetz
-* MPS mit dynamischer Bonddimension, χ_max aus dem Budget.
-* SVD auf CPU (LAPACK, auf allen Plattformen) oder GPU (rocSOLVER / cuSOLVER), Wahl per Messung. QR-Vorreduktion, optional randomisierte SVD.
-* Fehler: Schätzung F ≈ Π(1 − ε_k) **und** harte Normschranke über Σ_k √ε_k, beides beschriftet.
-* Allgemeine Topologien: Kontraktionspfade mit cotengra, größter Zwischen-Tensor unter dem Budget.
-* Benchmarks: 1D/2D-QAOA (p = 1–4), Trotter-Kicked-Ising, QFT auf Produktzuständen. Kein GHZ.
+Store X and Z as arrays of 64-bit masks and coefficients as real doubles.
+Partition terms by hash across threads and merge equal strings. Test commutation
+using SIMD parity of `popcount((x1 & z2) ^ (z1 & x2))`. Truncate by coefficient
+magnitude or Pauli weight within the term budget. Report discarded coefficient
+mass, demonstrate convergence as the threshold changes and label the estimate.
+Return expectation values only.
 
-### E-OOC: Monster-Modus (nur bei großem RAM sinnvoll)
-* Wird vom Router nur angeboten, wenn das Budget für N Qubits mit Kompression reicht und für unkomprimiert nicht.
-* Zustand im RAM, Linux: Hugepages und möglichst vollständig per `hipHostRegister` / `cudaHostRegister` gepinnt (Phase 0 klärt Grenzen; Fallback: gepinnte Staging-Puffer).
-* L lokale Qubits pro Chunk (Startwert 28–29, per Messung), G = N − L globale.
-* **Scheduler:** Alle Gatter auf lokalen Qubits in **einem** Chunk-Aufenthalt. Gatter auf globalen Qubits erzwingen ein Remapping (ein voller Durchlauf). Remappings minimieren (Prinzip Häner & Steiger 2017).
-* Pipeline: H2D, Compute, D2H mit mindestens drei Puffern. Ohne GPU läuft derselbe Scheduler auf der CPU.
-* Kompression: Block-Floating-Point, 64 Amplituden pro Block, gemeinsamer Exponent, Mantisse 16 / 12 / 10 Bit. Im Rechenpuffer complex64, Rekompression erst beim Zurückschreiben.
-* Fehlerschranke: exakten Quantisierungsfehler ‖δ_k‖ pro Durchlauf messen, ‖ψ − ψ̃‖ ≤ Σ_k ‖δ_k‖ ausgeben.
-* Physikalische Grenzen bei 128 GB: 34 Qubits (16 Bit), 35 Qubits (12 Bit, ca. 96 GiB). 36 nur mit `--allow-disk`.
-* **Schrödinger-Feynman (40+ Qubits):** liefert Amplituden ausgewählter Bitstrings bzw. Samples. Kosten 2^k Pfade bei k geschnittenen Zwei-Qubit-Gattern. Gegen cotengra prüfen.
+Compare with PauliPropagation.jl and IBM pauli-prop, validate against E-SV up to
+30 qubits, then reproduce 127-qubit kicked Ising results from Kim et al. (2023)
+and Begušić and Chan (2023/2024).
 
-### E-CLF: Clifford via Stim
-* Reine Clifford-Schaltkreise gehen an Stim. Eigene Tableau-Engine nur, wenn sie Stim schlägt.
+### E-MPS — matrix product states and tensor networks
 
-### E-LM: Low-Magic (Clifford + wenige Nicht-Clifford-Gatter)
-* Baseline: Qiskit Aer `extended_stabilizer` (nur als Vergleich in Tests).
-* Eigene Engine "Clifford-Frame-Sparse":
-  * |ψ⟩ = C|φ⟩, C Clifford (Tableau), φ dünnbesetzt (Robin-Hood-Hashmap). Keine Walsh-Flags, Hadamard steckt bereits in C.
-  * Clifford-Gatter: nur C aktualisieren.
-  * Rotation exp(−iθ Z_q / 2): P = C† Z_q C. Ohne X-Anteil wirkt P diagonal, |S| bleibt. Mit X-Anteil verdoppelt sich |S| höchstens.
-  * Schranke |S| ≤ 2^r, r = GF(2)-Rang der X-Anteile aller bisherigen P. r und |S| reporten.
-  * Refocus-Heuristik ist die Forschungsfrage. Erfolg = kleineres |S| bei gleicher Fidelity als ohne Refocus und als die Aer-Baseline.
-  * Pruning mit Schranke ‖ψ − ψ̃‖ ≤ Σ_k ‖δ_k‖.
-  * Messen/Samplen sequenziell per Projektor (I ± P)/2 auf S.
-* ZX / PyZX-T-Count-Reduktion nur für diese Route, jede Umschreibung auf Äquivalenz geprüft.
+Adapt χ within the memory budget. Choose LAPACK, rocSOLVER or cuSOLVER by measurement.
+Consider QR reduction and optional randomized SVD. Report both the fidelity estimate
+F ≈ Π(1 − εₖ) and the norm bound Σ√εₖ. For general topologies choose contraction
+paths with cotengra and constrain the largest intermediate tensor. Benchmark 1D and
+2D QAOA at p = 1–4, Trotterized kicked Ising and QFT on product states. Exclude
+GHZ from throughput comparisons.
 
-### X-NQS (optional, zuletzt)
-* Für |ψ⟩ = C|φ_NN⟩ ist eine Amplitude eine Summe über bis zu 2^k Terme. Bitstring-Sampling per Metropolis geht so nicht. Machbar: Pauli-Erwartungswerte per Monte Carlo.
-* Hypothese: "Auf Clifford + k Rotationen mit 20–30 Qubits erreicht CD-NQS bei gleichem Budget kleinere Fehler in Pauli-Erwartungswerten als E-PP und E-LM."
-* Abbruchkriterium: kein Vorteil nach festgelegtem Budget → dokumentieren, beenden.
+### E-OOC — compressed and out-of-core states
 
----
+Offer this route when only the compressed state fits in RAM. Consider Linux huge
+pages and host registration with `hipHostRegister` or `cudaHostRegister`, retaining
+pinned staging buffers as a fallback (D-014). Start with 28–29 local qubits L
+per chunk and G = N − L global qubits. Tune L by measurement.
 
-## 6. Verifikationsstrategie
+Apply all local gates during one visit to a chunk. Global gates require remapping
+and a full pass. Minimize remappings following Häner and Steiger (2017).
+Pipeline host-to-device transfers, compute and return transfers with at least
+three buffers. Use the same scheduler on CPU-only machines.
 
-1. **Exakte Oracles:** Qiskit Aer Statevector complex128 (Routine bis 28 Qubits), Stim für Clifford bei beliebigem N, quimb für Tensornetze.
-2. **Spiegel-Schaltkreise (U, dann U†):** Rückkehrwahrscheinlichkeit zu |0…0⟩ muss 1 sein. Prüft Präzision bei beliebigem N, erkennt aber keine konsistent falschen Gatterdefinitionen, daher immer mit Punkt 1 kombinieren.
-3. **Bekannte Ergebnisse:** Hidden Shift, Bernstein-Vazirani, QFT auf Basiszuständen, GHZ-Paritäten.
-4. **Kreuzvalidierung:** E-OOC vs. cotengra, E-PP vs. E-MPS, E-LM vs. Aer.
-5. **Zufällige Eingangszustände**, nicht nur |0…0⟩.
-6. **Plattform-Parität:** Dieselbe Testbibliothek auf x86-64 (mit und ohne AVX2) unter Linux und Windows. Später ARM64 und macOS. Ergebnisse müssen innerhalb der Toleranz übereinstimmen.
-7. **Low-Memory-Tests:** Tests in Containern mit 2 / 4 / 8 GB Limit. Erwartet: Probe erkennt das Limit, Preflight lehnt zu große Läufe sauber ab, nichts wird vom OOM-Killer beendet.
-8. **Integrität bei Langläufen:** Norm pro Durchlauf, Checksumme pro Chunk, Abbruch bei Abweichung.
+Use block floating point with one exponent per 64 amplitudes and 16-, 12- or
+10-bit mantissas. Compute in complex64 and recompress on writeback. Measure the
+quantization error ‖δₖ‖ each pass and report ‖ψ − ψ̃‖ ≤ Σ‖δₖ‖. On 128 GB machines
+target 34 qubits at 16 bits and 35 at 12 bits (about 96 GiB). Require explicit
+disk use for 36.
 
----
+For selected amplitudes or samples at 40+ qubits, evaluate Schrödinger–Feynman
+cuts. The planning model assumes 2ᵏ paths for k cut two-qubit gates. Verify against cotengra.
 
-## 7. Phasenplan und Release-Zug
+### E-CLF — Clifford circuits
 
-Strikt sequenziell. Eine Phase gilt erst als abgeschlossen, wenn ihre Abnahmekriterien mit Rohdaten belegt sind. Jede Phase mit Release-Tag muss zusätzlich das **Release-Gate** (Abschnitt 8) bestehen.
+Route Clifford circuits to Stim. Consider a custom tableau only if it beats Stim.
 
-### Phase 0: Messen & Baselines
-* ROCm auf CachyOS verifizieren.
-* Messen auf dem Monster (Pi 5 später): Speicherbandbreite (STREAM), Kernel-Durchsatz; auf dem Monster zusätzlich H2D/D2H/bidirektional, maximal pinnbare Größe, SVD-Zeiten CPU vs. GPU, Effekt von CCD-Pinning.
-* Referenzwerkzeuge auf der Testbibliothek laufen lassen: Stim, Qiskit Aer (statevector, matrix_product_state, extended_stabilizer), quimb + cotengra, PyZX, PauliPropagation.jl bzw. `pauli-prop`.
-* **Abnahme:** `HARDWARE_BASELINE.md` und `benchmarks/raw/baseline_*.json`, alles per Skript reproduzierbar.
+### E-LM — low magic
 
-### Phase 1: Fundament
-* Repo-Gerüst, Lizenz, scikit-build-core, nanobind, Highway, hwloc.
-* CI: Build und Tests auf Linux und Windows auf x86-64. Wheels per cibuildwheel.
-* QASM-Import über bestehende Parser, HQ-IR, Testbibliothek mit Generatoren (Clifford-Zufall, Hidden Shift, QAOA 1D/2D, Kicked Ising, QFT auf Produktzuständen, Random Circuits, jeweils mit Spiegelvariante), Oracle-Harness.
-* **Hardware-Probe, Budgets, Preflight, `qgurke doctor`** (Abschnitt 2).
-* **Abnahme:** Roundtrip QASM → IR → Aer identisch für alle Generatoren; `qgurke doctor` liefert auf allen CI-Plattformen und in den Low-Memory-Containern plausible Werte; Preflight lehnt einen absichtlich zu großen Lauf im 2-GB-Container sauber ab.
+Use Aer extended_stabilizer as a test baseline. Represent |ψ⟩ = C|φ⟩ with Clifford
+tableau C and sparse φ in a Robin Hood hash map. Hadamards belong in C.
+Clifford gates update C alone. For exp(−iθ Z_q / 2), form P = C† Z_q C. A diagonal
+P keeps support size |S| fixed. With an X component the support can at most double.
+Report |S| and the bound 2ʳ, where r is the GF(2) rank of the X components so far.
 
-### Phase 2: E-SV (CPU) + Stim → **Release v0.1 "Gurke"**
-* Portabler CPU-Statevector, Stim-Anbindung, einfacher Router (Clifford → Stim, sonst E-SV), CLI `run` und `demo` (Bell, GHZ, Grover, QFT, Teleportation).
-* **Abnahme:** Fidelity gegen Aer complex128 ≥ 1 − 10⁻⁶ bis 28 Qubits (bzw. bis zum Budget) auf allen Plattformen; Durchsatz gegen Aer-CPU auf derselben Maschine dokumentiert. Der Pi-Budgettest folgt mit ARM64.
+Test whether refocusing reduces support at equal fidelity relative to the
+unmodified algorithm and Aer. Bound pruning error by Σ‖δₖ‖. Sample sequentially
+with projectors (I ± P)/2 on S. Restrict ZX or PyZX T-count reduction to this route
+and verify each rewrite for equivalence.
 
-### Phase 3: GPU in-core → **v0.2**
-* HIP-Kernels für ROCm und CUDA, automatische Erkennung, Fallback auf CPU, Qiskit-Backend.
-* **Abnahme:** gleiche Fidelity-Kriterien auf GPU; GPU-Pfad nur aktiv, wenn er laut Messung schneller ist; ROCm-Tests auf dem Monster, CUDA-Tests auf mindestens einem NVIDIA-System (eigenes oder Community-Tester).
+### X-NQS — optional research
 
-### Phase 4: E-PP → **v0.3**
-* **Abnahme:** ohne Trunkierung identisch mit E-SV bis 20 Qubits; mit Trunkierung konvergent gegen E-SV bis 30 Qubits; schneller als PauliPropagation.jl / `pauli-prop` bei gleicher Trunkierung; 127-Qubit-Kicked-Ising reproduziert publizierte Werte innerhalb deren Genauigkeit; Termbudget wird auf der Gurke korrekt begrenzt.
+For C|φ_NN⟩ a single amplitude may sum up to 2ᵏ terms. Focus on Monte Carlo Pauli
+expectations. At equal cost, test whether CD-NQS improves over E-PP and E-LM on
+20–30 qubits with Clifford gates and k rotations. Set a budget beforehand and
+document a negative result if there is no advantage.
 
-### Phase 5: E-MPS / Tensornetz → **v0.4**
-* **Abnahme:** F ≥ 0,9999 gegen E-SV bei 24–28 Qubits mit Schranke; 100+ Qubits auf QAOA / Kicked Ising mit Konvergenz in χ; Vergleich mit quimb und Aer-MPS; χ_max folgt dem Budget.
+## 6. Verification
 
-### Phase 6: E-OOC (Monster-Modus) → **v0.5**
-* **Abnahme:** 34 Qubits (16-Bit-BFP) und 35 Qubits (12-Bit-BFP) auf Spiegel-Schaltkreisen mit Fehlerschranke; 33-Qubit-Lauf komprimiert vs. unkomprimiert innerhalb der Schranke; Durchläufe, Zeit pro Durchlauf, PCIe-Auslastung reportet; CPU-vs-GPU-Entscheidung in `DECISIONS.md`; Schrödinger-Feynman 40+ Qubits gegen cotengra; auf kleinen Maschinen bietet der Router den Modus nicht an.
+Use Aer complex128 routinely up to 28 qubits, Stim for Clifford circuits and
+quimb for tensor networks. Mirror U with U† and check return probability one
+alongside independent tests. Use known answers for hidden shift, Bernstein–Vazirani,
+QFT on basis states and GHZ parity. Include random input states. Cross-check
+E-OOC with cotengra, E-PP with E-MPS and E-LM with Aer.
 
-### Phase 7: E-LM → **v0.6**
-* Clifford-Frame-Sparse, Aer-Vergleich, ZX nur hier.
-* **Abnahme:** exakt gegen E-SV bis 28 Qubits; |S| vs. 2^r reportet; Vergleich mit Aer bei 40–60 Qubits und 20–60 T-Gattern.
+Run the same circuits on Linux and Windows x86-64 with and without AVX2, adding
+ARM64 later. In 2, 4 and 8 GB containers verify limit detection and clean refusal
+without an OOM kill. Check the norm each pass and the checksum of each chunk in
+long runs. Abort on a mismatch.
 
-### Phase 8: Router, Benchmarks, Doku → **v1.0**
-* Router-Reihenfolge:
-  1. Reines Clifford → E-CLF
-  2. Nur Erwartungswerte, kleine Winkel → E-PP
-  3. Dicht passt ins VRAM-Budget → E-SV (GPU), passt ins RAM-Budget → E-SV (CPU)
-  4. Passt komprimiert ins RAM-Budget → E-OOC
-  5. Kleine Kontraktionsbreite laut cotengra → E-MPS / TN
-  6. Wenige Nicht-Clifford-Gatter → E-LM
-  7. Sonst Schrödinger-Feynman-Amplituden oder begründete Ablehnung mit Alternativen (Preflight)
-* Kostenmodelle mit Probe- und Laufzeitdaten kalibrieren.
-* Benchmark-Report pro Klasse und Hardwareklasse: größtes (N, Tiefe) bei Zielgenauigkeit, Laufzeit, Ergebnis-Typ, Fehlerschranke, Peak-RAM/VRAM, Vergleich mit der besten Baseline.
-* Doku: Installation, Quickstart, "Was geht auf meiner Hardware?", Engine-Übersicht, ehrliche Grenzen.
+## 7. Milestones
 
-### Phase 9 (optional)
-* 36 Qubits mit `--allow-disk` (NVMe).
-* X-NQS-Spike.
-* Weitere GPU-Backends (Metal, Vulkan), nur bei echter Nachfrage.
+Work sequentially. Every phase needs evidence for its acceptance criteria.
+Every release tag must also pass section 8.
 
----
+### Phase 0 — measurements
 
-## 8. Release-Gate und Open-Source-Betrieb
+Verify ROCm on CachyOS. Measure STREAM bandwidth, gate throughput, CCD placement,
+PCIe transfers in both directions, host registration and CPU/GPU SVD. Run Stim,
+Aer (statevector, MPS and extended stabilizer), quimb with cotengra, PyZX and
+PauliPropagation.jl or pauli-prop. Require a reproducible report and raw JSON
+files. Repeat bandwidth and gate tests on the Pi during the ARM port.
 
-### Release-Gate (für jeden Tag)
-* CI grün auf allen Plattformen der Matrix.
-* Low-Memory-Tests grün (2 / 4 / 8 GB).
-* Ab ARM-Freigabe zusätzlich Pi 5 manuell getestet.
-* GPU-Tests lokal auf dem Monster grün (Skript `scripts/gpu_selftest.sh`).
-* README-Tabelle "Was geht auf meiner Hardware?" stimmt mit aktuellen Messungen überein.
-* CHANGELOG aktualisiert, Version nach SemVer.
+### Phase 1 — foundations
 
-### CI und Sicherheit
-* GitHub-gehostete Runner für CPU-Tests und Wheels.
-* GPU-Tests **nicht** über einen Self-hosted Runner, der auf Pull Requests aus Forks reagiert. Bei öffentlichen Repos kann fremder Code sonst auf deinem Rechner laufen. GPU-Tests lokal per Skript vor jedem Release oder per manuell ausgelöstem Workflow, der nur Maintainer-Commits baut.
-* Parser-Limits für QASM-Eingaben (Qubits, Gatter, Dateigröße), damit eine bösartige Datei nicht den Speicher sprengt. Preflight greift vor jeder Allokation.
+Set up the repository, license, scikit-build-core, nanobind, Highway and hwloc.
+Build and test Linux and Windows x86-64 and produce wheels with cibuildwheel.
+Implement section 2 and the import path. Test random Clifford, hidden shift,
+1D and 2D QAOA, kicked Ising, QFT on product states and random circuits, each
+with a mirror. Require matching QASM → IR → Aer round trips, plausible hardware
+reports across CI and low-memory containers and clean refusal in a 2 GB container.
 
-### Distribution
-* PyPI: CPU-Wheels für Linux und Windows (x86-64). Später Linux aarch64 und macOS arm64.
-* GPU: Build aus dem Quellcode mit CMake-Flags (`-DQG_ROCM=ON`, `-DQG_CUDA=ON`) plus fertige Docker-Images für ROCm und CUDA. Eigene GPU-Wheels erst, wenn sich der Aufwand lohnt.
-* Lokaler Turbo-Build für die eigene Maschine: `-DQG_NATIVE=ON` (`-march=native`), nie für Releases.
+### Phase 2 — CPU E-SV and Stim, v0.1 “Gurke”
 
-### Lizenz und Community
-* Apache-2.0 (passt zu Stim, Qiskit und PyZX; Lizenzen aller Abhängigkeiten vor dem ersten Release prüfen).
-* Keine Telemetrie. Stattdessen Issue-Vorlage "Hardware-Report" mit `qgurke doctor --json` und `qgurke bench --quick`, um die Kostenmodelle mit echter Community-Hardware zu kalibrieren.
-* CONTRIBUTING mit Code-Stil, Test-Pflicht und dem Hinweis, dass Toleranzen nur mit Begründung geändert werden.
+Build the portable statevector, Stim adapter and a router choosing Stim for Clifford
+circuits and E-SV otherwise. Add `run` and `demo` for Bell, GHZ, Grover, QFT and
+teleportation. Require fidelity ≥ 1 − 10⁻⁶ against Aer complex128 up to 28 qubits
+or the memory limit on each platform. Compare CPU throughput on the same machine.
+Check the maximum Pi budget during the ARM port.
 
----
+### Phase 3 — GPU E-SV, v0.2
 
-## 9. Arbeitsregeln für den Agenten
+Add HIP/CUDA kernels, discovery, CPU fallback and Qiskit integration. Require the
+same fidelity on GPU. Enable GPU execution only with a measured advantage. Test
+ROCm on Monster and CUDA on at least one NVIDIA system, including community hardware.
 
-1. **Eine Phase pro Session.** Start: `STATUS.md` und `DECISIONS.md` lesen. Ende: beide aktualisieren.
-2. **Toleranzen in `tests/thresholds.toml`.** Lockern nur mit Eintrag in `DECISIONS.md` (was, warum, welcher Messwert).
-3. **Kein skip/xfail ohne Eintrag.** Roter Test heißt: stoppen und berichten.
-4. **Keine Zahl ohne Rohdaten.** `benchmarks/raw/*.json` mit Git-Hash, Datum, Plattform, Kernel, ROCm-/CUDA-Version, BIOS-/Takt-Einstellungen. Reports nur aus diesen JSONs generieren. Mock-ups (wie in 2.5) sind als solche gekennzeichnet und landen nie in Reports.
-5. **Physikalisch unerreichbares Ziel** → dokumentieren und korrigieren, nicht schönrechnen.
-6. **Portabilität zuerst.** Keine plattformspezifische Optimierung ohne Fallback und ohne grünen Test auf allen Plattformen.
-7. **Kleine Commits**, jede Engine hinter einem gemeinsamen Interface mit eigener Testsuite.
-8. **ROCm-/CUDA-Bug:** minimalen Reproducer, Eintrag in `DECISIONS.md`, CPU-Pfad weiter nutzen.
+### Phase 4 — E-PP, v0.3
 
----
+Match E-SV without truncation up to 20 qubits and demonstrate convergence up to
+30. Beat PauliPropagation.jl or pauli-prop with matching truncation. Reproduce
+published 127-qubit kicked Ising results within their precision. Enforce the
+term budget on small machines.
 
-## 10. Realistische Zielwerte (Monster; Gurke siehe Tabelle in 2.2)
+### Phase 5 — E-MPS and tensor networks, v0.4
 
-| Klasse | Monster (128 GB) | Gurke (Pi 5, 8 GB) | Ergebnis-Typ | Engine |
+Achieve F ≥ 0.9999 against E-SV at 24–28 qubits with a bound. Demonstrate χ
+convergence for 100+ qubits on QAOA and kicked Ising. Compare with quimb and
+Aer MPS. Derive maximum χ from the budget.
+
+### Phase 6 — E-OOC, v0.5
+
+Run mirrors at 34 and 35 qubits with 16- and 12-bit BFP respectively. Report
+error bounds and compare compressed and uncompressed states at 33 qubits within
+the bound. Report passes, time per pass and PCIe utilization. Record CPU versus
+GPU selection. Check 40+ qubit Schrödinger–Feynman results against cotengra.
+Disable this route on machines without the required memory.
+
+### Phase 7 — E-LM, v0.6
+
+Implement sparse Clifford frames with optional ZX reduction. Require exact agreement
+with E-SV through 28 qubits. Report |S| versus 2ʳ. Target comparisons against Aer
+at 40–60 qubits and 20–60 T gates, subject to the limitations in D-009.
+
+### Phase 8 — router, benchmarks and documentation, v1.0
+
+Evaluate routes in order, respecting the requested output.
+
+1. Pure Clifford circuits use E-CLF.
+2. Small angles and expectation values only favor E-PP.
+3. Dense states use E-SV on GPU or CPU when they fit.
+4. A state fitting only with compression uses E-OOC.
+5. Small contraction width according to cotengra favors E-MPS or tensor networks.
+6. Few non-Clifford gates favor E-LM.
+7. Try Schrödinger–Feynman amplitudes or decline with an explanation and alternatives.
+
+Calibrate costs with discovery and runtime data. For each circuit and hardware
+class report the largest verified size and depth at target accuracy, runtime,
+result type, error bound, peak RAM/VRAM and best baseline. Document installation,
+a quick start, hardware capabilities, engine choice and limits.
+
+### Phase 9 — optional
+
+Try 36 qubits with explicit NVMe storage, evaluate X-NQS and consider Metal or
+Vulkan if users need them.
+
+## 8. Releases and distribution
+
+Every tag requires passing CI, 2/4/8 GB tests, local GPU checks with
+`scripts/gpu_selftest.sh`, current measured hardware examples in the README,
+a changelog and semantic versioning. Add manual Pi checks when ARM support ships.
+
+Use GitHub-hosted runners for CPU builds and tests. Run GPU checks locally or
+through a manual workflow restricted to maintainer commits. Never run fork pull
+requests on the development machine. Limit QASM input size, qubits and gates.
+Apply preflight before allocating simulation buffers.
+
+Plan PyPI CPU wheels for x86-64 Linux and Windows, then ARM64 Linux and macOS.
+Build GPU variants with `-DQG_ROCM=ON` or `-DQG_CUDA=ON`. Provide ROCm and CUDA
+containers and consider GPU wheels later. Keep `-DQG_NATIVE=ON` and `-march=native`
+local to development.
+
+Use Apache-2.0 and review dependency licenses before release. Provide contribution
+guidelines, tests and a hardware issue template for voluntary reports from
+`qgurke doctor --json` and eventually `qgurke bench --quick`. No telemetry.
+
+## 9. Working rules
+
+1. Work on one phase per session. Read STATUS.md and DECISIONS.md at the start
+   and update both at the end.
+2. Keep tolerances in tests/thresholds.toml. Record any relaxation, rationale and
+   measurement in DECISIONS.md.
+3. Document every skip or xfail. Stop and report failing tests.
+4. Keep benchmark evidence in benchmarks/raw/*.json with commit, date, platform,
+   kernel, GPU runtime versions, BIOS settings and clocks. Generate reports only
+   from raw JSON. Keep labeled mock-ups out of reports.
+5. Document and correct physically unattainable goals.
+6. Require portable fallbacks and passing platform tests for optimizations.
+7. Use small commits, a common engine interface and separate engine test suites.
+8. For ROCm/CUDA bugs, provide a minimal reproducer, log the decision and continue
+   on CPU.
+
+## 10. Planning targets
+
+These are targets for the 128 GB desktop and 8 GB Pi. Pi estimates await measurement.
+Replace them with verified results at the relevant milestones.
+
+| Circuit | Monster | Pi 5 | Output | Engine |
 |---|---|---|---|---|
-| Reines Clifford | 10.000+ Qubits | 1.000+ Qubits | Messungen / Samples | Stim |
-| Dicht, FP32 | 30 (GPU), 33 (RAM) | 29 | voller Zustand | E-SV |
-| Dicht, FP64 | 32 | 28 | voller Zustand | E-SV |
-| Dicht, komprimiert | 34, knapp 35 | nicht angeboten | Zustand + Schranke | E-OOC |
-| Moderate Tiefe, große N | 40–50, tiefenabhängig | deutlich weniger | Amplituden / Samples | Schrödinger-Feynman |
-| Niedrige Verschränkung | 100–1000+ | 100+ bei kleinerem χ | MPS + Schranke | E-MPS |
-| Wenige Nicht-Clifford | Grenze ist T-Anzahl (Literatur: ~60 T) | weniger T | Amplituden / Samples | E-LM |
-| Erwartungswerte, kleine Winkel | 100+ Qubits | 100+, gröbere Trunkierung | Erwartungswerte | E-PP |
-| Tiefe Random Circuits | 33–35 | 29 | voller Zustand | E-SV / E-OOC |
+| Clifford | 10,000+ qubits | 1,000+ | measurements or samples | Stim |
+| Dense FP32 | 30 GPU, 33 RAM | 29 | full state | E-SV |
+| Dense FP64 | 32 | 28 | full state | E-SV |
+| Compressed | 34, possibly 35 | unavailable | state and bound | E-OOC |
+| Moderate depth | 40–50 depending on depth | substantially fewer | amplitudes or samples | Schrödinger–Feynman |
+| Low entanglement | 100–1,000+ | 100+ with lower χ | MPS and bound | E-MPS |
+| Few non-Clifford gates | limited by T count, roughly 60 T in prior work | fewer T gates | amplitudes or samples | E-LM |
+| Small angles | 100+ | 100+ with more truncation | expectation values | E-PP |
+| Deep random | 33–35 | 29 | full state | E-SV or E-OOC |
 
-Die Werte für die Gurke sind Erwartungen, keine Messungen. Phase 0 und die Release-Gates ersetzen sie durch echte Zahlen.
+## 11. Exclusions and deferrals since v2
 
----
-
-## 11. Gestrichen oder verschoben (gilt seit v2)
-
-* Globaler ZX-Pass vor jedem Tier
-* FP16/BF16 für Zustandsamplituden
-* Walsh-Flags in der Sparse-Engine
-* Bitstring-Sampling aus C·φ_NN
-* Eigene Tableau-Engine statt Stim
-* Vollständiger eigener OpenQASM-3.0-Parser
-* Selbstgeschriebene complex64-Ground-Truth
-* GHZ als Leistungsbenchmark, "Max Qubits" als Schlagzeile
-* Vulkan-Backend (verschoben auf Phase 9: iGPUs bringen keine zusätzlichen Qubits, dGPU-Nutzer haben ROCm oder CUDA)
-* `-march=znver3` in Release-Builds
+Exclude global ZX passes, FP16/BF16 amplitudes, Walsh flags in the sparse engine,
+bitstring sampling from C·φ_NN, a replacement tableau for Stim, a full in-house
+OpenQASM 3 parser, self-written complex64 ground truth, GHZ throughput headlines,
+a single maximum qubit count and Zen 3-specific release builds. Defer Vulkan to Phase 9.

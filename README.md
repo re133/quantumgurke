@@ -90,4 +90,4 @@ The probe checks FP32 and FP64 results and reports available VRAM. Its throughpu
 applies to the test kernel only. CPU checks still work if the driver fails.
 The CUDA probe has yet to be tested on NVIDIA hardware.
 
-[Project status](STATUS.md) · [Contributing](CONTRIBUTING.md) · [Raw benchmarks](benchmarks/raw)
+[Project status](STATUS.md) · [Roadmap](masterplan_quantumgurke.md) · [Contributing](CONTRIBUTING.md) · [Raw benchmarks](benchmarks/raw)

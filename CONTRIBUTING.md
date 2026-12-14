@@ -24,5 +24,5 @@ This checks the host and three containers limited to 2, 4 and 8 GiB. Results go 
 `benchmarks/raw/phase1_linux_*.json`. Review the system information before sharing a report.
 
 The original hardware baseline has its own data set. Regenerate it with
-`python scripts/phase0/make_report.py`. The original engineering notes and baseline
-are in German. Please use English for new issues, documentation and code.
+`python scripts/phase0/make_report.py`. The [roadmap](masterplan_quantumgurke.md) covers the planned engines.
+Please use English for new issues, documentation and code.
